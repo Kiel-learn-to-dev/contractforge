@@ -8,7 +8,7 @@ pub const ADDON_TYPE: &str = "Phụ lục bổ sung";
 pub const RENEWAL_TYPE: &str = "Phụ lục gia hạn";
 pub const LEGACY_APPENDIX_TYPE: &str = "Phụ lục";
 pub const ATTACHMENT_TYPES: &[&str] = &["Nghiệm thu", "Bàn giao", "Thanh lý", "Khác"];
-pub const PRESELECT_ATTACHMENT_TYPES: &[&str] = &["Bàn giao", "Nghiệm thu"];
+pub const PRESELECT_ATTACHMENT_TYPES: &[&str] = &["Bàn giao", "Nghiệm thu", "Thanh lý"];
 pub const CONTRACT_TYPES: &[&str] = &[
     "Hợp đồng",
     ADDON_TYPE,

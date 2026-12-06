@@ -15,7 +15,7 @@ use cf_services::{
     Ctx, ServiceError,
     contracts::{
         create::{ContractForm, CreateOptions, create_draft},
-        generate::generate_docx,
+        generate::{AttachmentOutput, generate_docx_with},
         options::{ProductBrief, TemplateOption, product_options},
         preview::price_preview,
         suggest::{Facility, customer_facilities, suggest_number},
@@ -1198,7 +1198,8 @@ fn save(generate: bool) {
                 },
             )?;
             if generate {
-                let result = generate_docx(ctx, id, &attachment_ids)?;
+                let result =
+                    generate_docx_with(ctx, id, &attachment_ids, AttachmentOutput::Merged)?;
                 Ok((id, format!("Đã sinh {}", result.file_name)))
             } else {
                 Ok((id, format!("Đã lưu nháp hợp đồng id={id}")))

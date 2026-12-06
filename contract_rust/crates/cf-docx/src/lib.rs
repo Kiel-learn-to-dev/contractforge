@@ -4,6 +4,7 @@ pub mod cache;
 pub mod error;
 pub mod inspect;
 pub mod legacy_party_a;
+pub mod merge;
 pub mod package;
 pub mod para;
 pub mod replace;
@@ -15,6 +16,7 @@ pub mod xml;
 
 pub use cache::TemplateCache;
 pub use error::DocxError;
+pub use merge::merge_documents;
 pub use package::Package;
 pub use para::{NodePath, joined_text, text_nodes};
 pub use replace::{replace_slot, replace_values};

@@ -30,11 +30,39 @@ pub struct GenerateResult {
     pub attachments_count: usize,
 }
 
+/// Cách trả văn bản kèm theo khi sinh hợp đồng.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AttachmentOutput {
+    /// Hợp đồng một file, văn bản kèm theo nằm trong ZIP riêng.
+    Zip,
+    /// Một file Word duy nhất: hợp đồng rồi các văn bản kèm theo, mỗi văn bản một section.
+    Merged,
+}
+
+/// Thứ tự văn bản kèm theo trong file gộp: bàn giao, nghiệm thu, thanh lý, còn lại.
+fn attachment_rank(contract_type: &str) -> u8 {
+    match contract_type {
+        "Bàn giao" => 0,
+        "Nghiệm thu" => 1,
+        "Thanh lý" => 2,
+        _ => 3,
+    }
+}
+
 /// Port của app/services/contract_service.py::generate_docx.
 pub fn generate_docx(
     ctx: &mut Ctx,
     contract_id: i64,
     attachment_ids: &[i64],
+) -> Result<GenerateResult, ServiceError> {
+    generate_docx_with(ctx, contract_id, attachment_ids, AttachmentOutput::Zip)
+}
+
+pub fn generate_docx_with(
+    ctx: &mut Ctx,
+    contract_id: i64,
+    attachment_ids: &[i64],
+    output: AttachmentOutput,
 ) -> Result<GenerateResult, ServiceError> {
     let (contract, template, customer, group, old_file_path) = {
         let store = ctx.store();
@@ -93,7 +121,7 @@ pub fn generate_docx(
             ))
         })?;
 
-    let attachment_templates = super::attachments::resolve_attachment_templates_with_root(
+    let mut attachment_templates = super::attachments::resolve_attachment_templates_with_root(
         ctx.store(),
         Some(&ctx.paths().root),
         attachment_ids,
@@ -133,8 +161,24 @@ pub fn generate_docx(
     let rendered = compiled
         .render(&render_data)
         .map_err(|error| ServiceError::Invalid(format!("Lỗi khi render .docx: {error}")))?;
+    if output == AttachmentOutput::Merged {
+        attachment_templates.sort_by_key(|item| (attachment_rank(&item.contract_type), item.id));
+    }
     let attachments =
         super::attachments::render_attachments(ctx, contract_id, &attachment_templates)?;
+    let (rendered, attachments) = if output == AttachmentOutput::Merged && !attachments.is_empty() {
+        let mut documents = Vec::with_capacity(attachments.len() + 1);
+        documents.push(rendered);
+        documents.extend(attachments.into_iter().map(|(_, bytes)| bytes));
+        let merged = cf_docx::merge_documents(&documents).map_err(|error| {
+            ServiceError::Invalid(format!(
+                "Không ghép được các văn bản thành một file: {error}"
+            ))
+        })?;
+        (merged, Vec::new())
+    } else {
+        (rendered, attachments)
+    };
 
     let now_local = ctx.clock().now_local();
     let file_name = make_output_filename(

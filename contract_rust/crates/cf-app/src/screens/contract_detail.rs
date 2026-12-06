@@ -17,7 +17,7 @@ use cf_services::{
         delete::delete_contract,
         evidence::{EvidenceKind, delete_evidence, upload_evidence},
         form08a::render_form_08a,
-        generate::generate_docx,
+        generate::{AttachmentOutput, generate_docx_with},
         status::change_status,
     },
     templates::list::templates_for,
@@ -928,7 +928,7 @@ fn generate() {
         return;
     };
     worker.run(
-        move |ctx| generate_docx(ctx, id, &attachment_ids),
+        move |ctx| generate_docx_with(ctx, id, &attachment_ids, AttachmentOutput::Merged),
         move |result| {
             match result {
                 Ok(outcome) => {

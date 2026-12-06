@@ -571,7 +571,7 @@
   {
    "contract_type": "Thanh lý",
    "product_group": "G1",
-   "output": false
+   "output": true
   },
   {
    "contract_type": "Khác",

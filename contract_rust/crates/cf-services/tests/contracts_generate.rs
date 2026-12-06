@@ -1,5 +1,8 @@
 use cf_db::{clock::FixedClock, paths::DataPaths, store::Store};
-use cf_services::{Ctx, ServiceError, contracts::generate::generate_docx};
+use cf_services::{
+    Ctx, ServiceError,
+    contracts::generate::{AttachmentOutput, generate_docx, generate_docx_with},
+};
 use chrono::{NaiveDate, NaiveDateTime};
 
 fn context(root: &std::path::Path) -> Ctx {
@@ -61,4 +64,44 @@ fn generate_docx_transitions_draft_regenerates_cleanly_creates_bundle_and_fails_
     assert!(matches!(err, ServiceError::FileMissing(_)));
     assert_eq!(ctx.store().contracts[&2].status, before_status);
     assert!(ctx.store().contracts[&2].output_file_path.is_none());
+}
+
+#[test]
+fn merged_output_puts_contract_and_attachments_in_one_docx_without_zip() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let mut ctx = context(dir.path());
+
+    let plain = generate_docx(&mut ctx, 1, &[]).expect("contract only");
+    let plain_bytes = std::fs::read(&plain.file_path).expect("read contract");
+    let plain_sections = String::from_utf8_lossy(
+        &cf_docx::Package::read(&plain_bytes)
+            .and_then(|package| {
+                let index = package.entry_index("word/document.xml").expect("document");
+                package.read_entry(index)
+            })
+            .expect("document.xml"),
+    )
+    .matches("<w:sectPr")
+    .count();
+
+    let merged = generate_docx_with(&mut ctx, 1, &[2], AttachmentOutput::Merged)
+        .expect("merged with attachment");
+    assert!(merged.bundle_path.is_none(), "chế độ gộp không tạo ZIP");
+    assert_eq!(merged.attachments_count, 1);
+    assert!(merged.file_path.is_file());
+    let bytes = std::fs::read(&merged.file_path).expect("read merged");
+    let package = cf_docx::Package::read(&bytes).expect("merged is a docx");
+    let index = package.entry_index("word/document.xml").expect("document");
+    let document = String::from_utf8(package.read_entry(index).expect("read")).expect("utf8");
+    assert!(
+        document.matches("<w:sectPr").count() > plain_sections,
+        "file gộp phải có thêm section cho văn bản kèm theo"
+    );
+    assert!(
+        !dir.path().join("outputs/bundles/1").exists()
+            || std::fs::read_dir(dir.path().join("outputs/bundles/1"))
+                .map(|mut entries| entries.next().is_none())
+                .unwrap_or(true)
+    );
+    assert_eq!(ctx.store().contracts[&1].status.as_str(), "Generated");
 }
