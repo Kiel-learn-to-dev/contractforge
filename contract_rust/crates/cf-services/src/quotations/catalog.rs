@@ -148,14 +148,10 @@ pub fn generate_catalog_quotation(
         .as_deref()
         .filter(|name| !name.is_empty())
         .unwrap_or(&customer.legal_name);
-    let slug = slug_source
-        .replace(' ', "_")
-        .chars()
-        .take(30)
-        .collect::<String>();
+    let slug = cf_core::names::safe_file_part(slug_source, 30);
     let file_name = format!(
         "BaoGia_{}_{}_{}.docx",
-        selection.product.code,
+        cf_core::names::safe_file_part(&selection.product.code, 40),
         slug,
         quote_date.format("%Y%m%d")
     );

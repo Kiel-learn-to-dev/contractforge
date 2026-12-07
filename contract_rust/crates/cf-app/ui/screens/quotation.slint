@@ -284,12 +284,14 @@ export component QuotationScreen inherits VerticalLayout {
                     Rectangle { height: 1px; background: Theme.border; }
                     for row[idx] in QuotationHub.manual-items : HorizontalLayout {
                         spacing: 6px;
-                        LineEdit { min-width: 0px; height: Theme.control-height; horizontal-stretch: 1; placeholder-text: "Tên hạng mục *"; text: row.name; edited(t) => { QuotationHub.manual-update-item(idx, t, row.unit, row.quantity, row.periods, row.price, row.vat); } }
-                        LineEdit { height: Theme.control-height; width: 80px; placeholder-text: "ĐVT"; text: row.unit; edited(t) => { QuotationHub.manual-update-item(idx, row.name, t, row.quantity, row.periods, row.price, row.vat); } }
-                        LineEdit { height: Theme.control-height; width: 65px; placeholder-text: "SL"; text: row.quantity; edited(t) => { QuotationHub.manual-update-item(idx, row.name, row.unit, t, row.periods, row.price, row.vat); } }
-                        LineEdit { height: Theme.control-height; width: 55px; placeholder-text: "Kỳ"; text: row.periods; edited(t) => { QuotationHub.manual-update-item(idx, row.name, row.unit, row.quantity, t, row.price, row.vat); } }
-                        LineEdit { height: Theme.control-height; width: 120px; placeholder-text: "Đơn giá"; text: row.price; edited(t) => { QuotationHub.manual-update-item(idx, row.name, row.unit, row.quantity, row.periods, t, row.vat); } }
-                        LineEdit { height: Theme.control-height; width: 58px; placeholder-text: "VAT%"; text: row.vat; edited(t) => { QuotationHub.manual-update-item(idx, row.name, row.unit, row.quantity, row.periods, row.price, t); } }
+                        // Mỗi ô đọc giá trị hiện tại của các ô còn lại qua `.text`, không qua `row.*`
+                        // (model gốc không được cập nhật khi gõ nên sẽ cũ).
+                        f-name := LineEdit { min-width: 0px; height: Theme.control-height; horizontal-stretch: 1; placeholder-text: "Tên hạng mục *"; text: row.name; edited(t) => { QuotationHub.manual-update-item(idx, f-name.text, f-unit.text, f-qty.text, f-periods.text, f-price.text, f-vat.text); } }
+                        f-unit := LineEdit { height: Theme.control-height; width: 80px; placeholder-text: "ĐVT"; text: row.unit; edited(t) => { QuotationHub.manual-update-item(idx, f-name.text, f-unit.text, f-qty.text, f-periods.text, f-price.text, f-vat.text); } }
+                        f-qty := LineEdit { height: Theme.control-height; width: 65px; placeholder-text: "SL"; text: row.quantity; edited(t) => { QuotationHub.manual-update-item(idx, f-name.text, f-unit.text, f-qty.text, f-periods.text, f-price.text, f-vat.text); } }
+                        f-periods := LineEdit { height: Theme.control-height; width: 55px; placeholder-text: "Kỳ"; text: row.periods; edited(t) => { QuotationHub.manual-update-item(idx, f-name.text, f-unit.text, f-qty.text, f-periods.text, f-price.text, f-vat.text); } }
+                        f-price := LineEdit { height: Theme.control-height; width: 120px; placeholder-text: "Đơn giá"; text: row.price; edited(t) => { QuotationHub.manual-update-item(idx, f-name.text, f-unit.text, f-qty.text, f-periods.text, f-price.text, f-vat.text); } }
+                        f-vat := LineEdit { height: Theme.control-height; width: 58px; placeholder-text: "VAT%"; text: row.vat; edited(t) => { QuotationHub.manual-update-item(idx, f-name.text, f-unit.text, f-qty.text, f-periods.text, f-price.text, f-vat.text); } }
                         CfButton { text: "Xóa"; variant: "danger"; clicked => { QuotationHub.manual-remove-item(idx); } }
                     }
                     if QuotationHub.manual-totals-text != "" : Rectangle {

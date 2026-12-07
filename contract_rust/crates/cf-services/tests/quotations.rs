@@ -107,7 +107,7 @@ fn manual_quotation_matches_docx_render_fixture_and_rejects_101_items() {
     let expected_items = case["lists"]["items"].as_array().expect("items");
 
     let doc = build_document(&values, &[]).expect("build manual quotation");
-    assert_eq!(doc.file_name, "BaoGia_features_05/01/2026.docx");
+    assert_eq!(doc.file_name, "BaoGia_features_20260105.docx");
     for (k, v) in expected_ctx {
         assert_eq!(
             doc.context.get(k).map(String::as_str),

@@ -212,8 +212,11 @@ pub fn build_document(
             unit_price_text(line.unit_price_pre_vat),
         );
     }
-    let raw_date = clean(values, "quote_date");
-    let file_name = format!("BaoGia_{layout}_{raw_date}.docx");
+    let file_name = format!(
+        "BaoGia_{}_{}.docx",
+        cf_core::names::safe_file_part(&layout, 30),
+        quote_date.format("%Y%m%d")
+    );
     Ok(ManualQuotationDocument {
         layout,
         context,

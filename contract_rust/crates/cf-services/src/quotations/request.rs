@@ -350,15 +350,14 @@ pub fn request_filename(
     customer: &cf_db::model::Customer,
     request_date: chrono::NaiveDate,
 ) -> String {
-    let slug = customer
-        .short_name
-        .as_deref()
-        .filter(|name| !name.is_empty())
-        .unwrap_or(&customer.legal_name)
-        .replace(' ', "_")
-        .chars()
-        .take(30)
-        .collect::<String>();
+    let slug = cf_core::names::safe_file_part(
+        customer
+            .short_name
+            .as_deref()
+            .filter(|name| !name.is_empty())
+            .unwrap_or(&customer.legal_name),
+        30,
+    );
     format!("YeuCauBaoGia_{slug}_{}.docx", request_date.format("%Y%m%d"))
 }
 

@@ -29,6 +29,22 @@ pub fn sanitize_for_filename(value: &str, max_len: usize) -> String {
         .to_uppercase()
 }
 
+/// Đổi ký tự không hợp lệ trong tên file Windows (`\ / : * ? " < > |` và ký tự điều khiển)
+/// thành `_`, giữ nguyên chữ có dấu. Khoảng trắng cũng thành `_`.
+pub fn safe_file_part(value: &str, max_len: usize) -> String {
+    let mapped = value
+        .chars()
+        .map(|ch| {
+            if ch.is_control() || ch.is_whitespace() || "\\/:*?\"<>|".contains(ch) {
+                '_'
+            } else {
+                ch
+            }
+        })
+        .collect::<String>();
+    mapped.chars().take(max_len).collect()
+}
+
 /// Port của app/services/contract_service.py::make_contract_slug.
 pub fn make_contract_slug(value: &str) -> String {
     use regex::RegexBuilder;
