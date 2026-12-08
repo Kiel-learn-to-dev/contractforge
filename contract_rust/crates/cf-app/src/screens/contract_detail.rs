@@ -932,7 +932,12 @@ fn generate() {
         move |result| {
             match result {
                 Ok(outcome) => {
-                    toast_from_worker(ToastKind::Success, format!("Đã sinh {}", outcome.file_name))
+                    let message = if outcome.bundle_path.is_some() {
+                        format!("Đã sinh {} và ZIP văn bản kèm theo", outcome.file_name)
+                    } else {
+                        format!("Đã sinh {}", outcome.file_name)
+                    };
+                    toast_from_worker(ToastKind::Success, message);
                 }
                 Err(error) => toast_from_worker(ToastKind::Danger, error.user_message()),
             }

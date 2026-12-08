@@ -161,12 +161,14 @@ pub fn generate_docx_with(
     let rendered = compiled
         .render(&render_data)
         .map_err(|error| ServiceError::Invalid(format!("Lỗi khi render .docx: {error}")))?;
-    if output == AttachmentOutput::Merged {
+    let merge_attachments = output == AttachmentOutput::Merged
+        && !super::render::requires_exact_template_layout(&template.code);
+    if merge_attachments {
         attachment_templates.sort_by_key(|item| (attachment_rank(&item.contract_type), item.id));
     }
     let attachments =
         super::attachments::render_attachments(ctx, contract_id, &attachment_templates)?;
-    let (rendered, attachments) = if output == AttachmentOutput::Merged && !attachments.is_empty() {
+    let (rendered, attachments) = if merge_attachments && !attachments.is_empty() {
         let mut documents = Vec::with_capacity(attachments.len() + 1);
         documents.push(rendered);
         documents.extend(attachments.into_iter().map(|(_, bytes)| bytes));

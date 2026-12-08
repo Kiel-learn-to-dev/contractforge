@@ -105,3 +105,57 @@ fn merged_output_puts_contract_and_attachments_in_one_docx_without_zip() {
     );
     assert_eq!(ctx.store().contracts[&1].status.as_str(), "Generated");
 }
+
+#[test]
+fn exact_layout_legacy_templates_keep_prelaid_party_a_rows_and_zip_attachments() {
+    for (code, file_name) in [
+        ("TPL-YTCS-DEFAULT", "template_YTCS.docx"),
+        ("TPL-HSSK-DEFAULT", "template_HSSK.docx"),
+    ] {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let mut ctx = context(dir.path());
+        let template_path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../assets/default_templates")
+            .join(file_name);
+        let template = ctx.store_mut().templates.get_mut(&1).expect("template");
+        template.code = code.into();
+        template.file_path = Some(template_path.to_string_lossy().into_owned());
+
+        let customer = ctx.store_mut().customers.get_mut(&1).expect("customer");
+        customer.tax_code = Some("TAX-CODE-TEST".into());
+        customer.bank_account = Some("BANK-ACCOUNT-TEST".into());
+        customer.bank_name = Some("BANK-NAME-TEST".into());
+        customer.beneficiary_name = Some("BENEFICIARY-TEST".into());
+        customer.budget_relation_code = Some("BUDGET-CODE-TEST".into());
+
+        let source = std::fs::read(&template_path).expect("read template");
+        let compiled = cf_docx::Template::compile(&source).expect("compile template");
+        let render_data = cf_services::contracts::render::render_data_for(ctx.store(), 1, 1)
+            .expect("render data");
+        let expected = compiled
+            .render(&render_data)
+            .expect("render without injected rows");
+        let expected_document = document_xml(&expected);
+
+        let result = generate_docx_with(&mut ctx, 1, &[2], AttachmentOutput::Merged)
+            .expect("generate exact-layout contract");
+
+        assert_eq!(result.attachments_count, 1, "{code}");
+        let bundle_path = result.bundle_path.expect("attachments remain in a ZIP");
+        assert!(bundle_path.is_file(), "{code}");
+        let generated = std::fs::read(&result.file_path).expect("read contract");
+        let generated_document = document_xml(&generated);
+        assert_eq!(
+            generated_document.matches("<w:tr").count(),
+            expected_document.matches("<w:tr").count(),
+            "{code} must not gain Party A rows"
+        );
+        assert_eq!(generated_document.matches("<w:sectPr").count(), 1, "{code}");
+    }
+}
+
+fn document_xml(bytes: &[u8]) -> String {
+    let package = cf_docx::Package::read(bytes).expect("DOCX package");
+    let index = package.entry_index("word/document.xml").expect("document");
+    String::from_utf8(package.read_entry(index).expect("read document")).expect("utf8")
+}

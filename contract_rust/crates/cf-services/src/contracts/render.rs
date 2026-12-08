@@ -125,7 +125,7 @@ pub fn render_data_for_with_legacy_rows(
             })?)?;
             compiled.analysis().optional_keys.is_empty()
         }
-    };
+    } && !requires_exact_template_layout(&template.code);
 
     Ok(RenderData {
         values,
@@ -133,4 +133,22 @@ pub fn render_data_for_with_legacy_rows(
         omit_empty_tables: Default::default(),
         legacy_party_a_rows,
     })
+}
+
+/// The two bundled legacy forms already have fixed Party A fields laid out in their tables.
+/// Injecting additional rows changes their pagination and table dimensions.
+pub fn requires_exact_template_layout(template_code: &str) -> bool {
+    matches!(template_code, "TPL-YTCS-DEFAULT" | "TPL-HSSK-DEFAULT")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::requires_exact_template_layout;
+
+    #[test]
+    fn only_the_legacy_ytcs_and_hssk_templates_require_exact_layout() {
+        assert!(requires_exact_template_layout("TPL-YTCS-DEFAULT"));
+        assert!(requires_exact_template_layout("TPL-HSSK-DEFAULT"));
+        assert!(!requires_exact_template_layout("TPL-G1-CONTRACT"));
+    }
 }
