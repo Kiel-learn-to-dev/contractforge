@@ -253,6 +253,55 @@ pub fn legacy_amounts(
     result
 }
 
+/// Mô tả giá dạng công thức cho hợp đồng nhiều dòng, như bản cũ:
+/// `Số tiền = Đơn giá có VAT (500.000 VNĐ) × 5 cơ sở (A; B; …) × 12 tháng = 30.000.000 VNĐ`.
+/// Một dòng thì viết thẳng công thức; nhiều dòng thì mỗi dòng có tên sản phẩm đứng trước,
+/// các dòng nối bằng "; " rồi "Tổng cộng". Tên cơ sở chỉ ghi khi có nhiều hơn một cơ sở
+/// và khớp số lượng của dòng, để số lượng nhập tay không đi kèm danh sách sai.
+pub fn describe_with_units(lines: &[Line], totals: &Totals, unit_names: &[String]) -> String {
+    if lines.len() == 1 {
+        return format!("Số tiền = {}", line_formula(&lines[0], 0, unit_names));
+    }
+    let parts = lines
+        .iter()
+        .enumerate()
+        .map(|(index, line)| {
+            format!(
+                "{}: {}",
+                line.description,
+                line_formula(line, index, unit_names)
+            )
+        })
+        .collect::<Vec<_>>();
+    format!(
+        "{}. Tổng cộng: {} VNĐ",
+        parts.join("; "),
+        fmt_money(totals.total)
+    )
+}
+
+fn line_formula(line: &Line, index: usize, unit_names: &[String]) -> String {
+    let unit = if index == 0 || line.unit_label.trim().is_empty() {
+        "cơ sở".to_owned()
+    } else {
+        line.unit_label.trim().to_lowercase()
+    };
+    let names = if unit_names.len() > 1 && line.quantity == Decimal::from(unit_names.len()) {
+        format!(" ({})", unit_names.join("; "))
+    } else {
+        String::new()
+    };
+    format!(
+        "Đơn giá có VAT ({} VNĐ) × {} {}{} × {} tháng = {} VNĐ",
+        fmt_money(unit_price_with_vat(line.unit_price_pre_vat, line.vat_rate)),
+        line.quantity.normalize(),
+        unit,
+        names,
+        line.period_count.normalize(),
+        fmt_money(line.amount_total),
+    )
+}
+
 /// Port của app/services/batch_generator.py::_auto_pricing_description.
 pub fn auto_pricing_description(
     unit_price_vat: Option<Decimal>,
@@ -425,4 +474,76 @@ pub fn build_lines(
         lines.push(build().map_err(|error| CoreError::Invalid(format!("Dòng {row}: {error}")))?);
     }
     Ok(lines)
+}
+
+#[cfg(test)]
+mod describe_with_units_tests {
+    use super::*;
+
+    fn line(description: &str, quantity: i64, months: i64, price: i64) -> Line {
+        let pre = Decimal::from(price * quantity * months);
+        let vat = pre / Decimal::from(10);
+        Line {
+            description: description.into(),
+            unit_label: "Gói".into(),
+            quantity: Decimal::from(quantity),
+            period_count: Decimal::from(months),
+            unit_price_pre_vat: Decimal::from(price),
+            vat_rate: Decimal::from(10),
+            amount_pre_vat: pre,
+            vat_amount: vat,
+            amount_total: pre + vat,
+            product_id: None,
+            note: String::new(),
+        }
+    }
+
+    fn names(list: &[&str]) -> Vec<String> {
+        list.iter().map(|name| (*name).to_owned()).collect()
+    }
+
+    #[test]
+    fn single_line_is_the_legacy_formula() {
+        let lines = [line("Hệ thống Y tế cơ sở", 5, 12, 500_000)];
+        let totals = sum_lines(&lines).unwrap();
+        let units = names(&[
+            "TYT xã Xuân Lộc",
+            "Điểm trạm Xuân Thọ",
+            "Điểm trạm Suối Cát",
+            "Điểm trạm Xuân Hiệp",
+            "Điểm trạm Xuân Trường",
+        ]);
+        assert_eq!(
+            describe_with_units(&lines, &totals, &units),
+            "Số tiền = Đơn giá có VAT (550.000 VNĐ) × 5 cơ sở (TYT xã Xuân Lộc; Điểm trạm Xuân Thọ; Điểm trạm Suối Cát; Điểm trạm Xuân Hiệp; Điểm trạm Xuân Trường) × 12 tháng = 33.000.000 VNĐ"
+        );
+    }
+
+    #[test]
+    fn one_facility_or_mismatched_count_omits_names() {
+        let lines = [line("A", 1, 12, 500_000)];
+        let totals = sum_lines(&lines).unwrap();
+        assert_eq!(
+            describe_with_units(&lines, &totals, &names(&["Chỉ một"])),
+            "Số tiền = Đơn giá có VAT (550.000 VNĐ) × 1 cơ sở × 12 tháng = 6.600.000 VNĐ"
+        );
+        let manual = [line("A", 3, 12, 500_000)];
+        let totals = sum_lines(&manual).unwrap();
+        assert_eq!(
+            describe_with_units(&manual, &totals, &names(&["X", "Y"])),
+            "Số tiền = Đơn giá có VAT (550.000 VNĐ) × 3 cơ sở × 12 tháng = 19.800.000 VNĐ"
+        );
+    }
+
+    #[test]
+    fn several_lines_name_each_product_and_total() {
+        let lines = [
+            line("Chính", 2, 12, 500_000),
+            line("Bổ sung", 2, 12, 100_000),
+        ];
+        let totals = sum_lines(&lines).unwrap();
+        let text = describe_with_units(&lines, &totals, &names(&["A", "B"]));
+        assert!(text.starts_with("Chính: Đơn giá có VAT (550.000 VNĐ) × 2 cơ sở (A; B) × 12 tháng = 13.200.000 VNĐ; Bổ sung: "));
+        assert!(text.ends_with(". Tổng cộng: 15.840.000 VNĐ"), "{text}");
+    }
 }

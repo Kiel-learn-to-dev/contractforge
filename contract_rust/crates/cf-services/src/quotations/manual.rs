@@ -39,6 +39,12 @@ pub const LAYOUTS: &[(&str, &str, &str)] = &[
         "Triển khai, hỗ trợ và điều kiện thanh toán.",
     ),
 ];
+/// Đoạn giới thiệu phần mềm; mỗi lần sinh báo giá chọn ngẫu nhiên một đoạn.
+pub const INTRODUCTIONS: [&str; 3] = [
+    "Phần mềm quản lý y tế cơ sở là giải pháp số hóa toàn diện giúp các trạm y tế xã, phường chuẩn hóa quy trình khám chữa bệnh, quản lý hồ sơ sức khỏe điện tử và liên thông dữ liệu bảo hiểm y tế (BHYT) một cách chính xác. Hệ thống giúp giảm tải tối đa áp lực sổ sách thủ công cho đội ngũ y bác sĩ, đồng thời hỗ trợ tuyến trên theo dõi, thống kê tình hình dịch tễ và chăm sóc sức khỏe cộng đồng theo thời gian thực.",
+    "Giải pháp phần mềm y tế cơ sở thông minh giúp kết nối dữ liệu từ tuyến xã đến trung ương, hỗ trợ y bác sĩ thao tác nhanh gọn từ khâu tiếp đón, kê đơn đến thanh toán BHYT chỉ trên một nền tảng duy nhất. Với giao diện thân thiện và bảo mật cao, phần mềm không chỉ nâng cao chất lượng chăm sóc sức khỏe ban đầu cho người dân mà còn giúp tối ưu hóa công tác quản lý dược và vật tư y tế tại địa phương.",
+    "Được thiết kế chuyên biệt cho tuyến y tế cơ sở, phần mềm giúp tự động hóa hoàn toàn công tác quản lý khám chữa bệnh, tiêm chủng mở rộng và theo dõi sức khỏe toàn dân. Nhờ khả năng đồng bộ dữ liệu liền mạch và báo cáo tự động theo chuẩn Bộ Y tế, hệ thống giúp tiết kiệm thời gian vận hành và nâng cao hiệu quả phục vụ người bệnh ngay tại tuyến đầu.",
+];
 pub const ISSUER_FIELDS: &[&str] = &[
     "name",
     "address",
@@ -199,6 +205,7 @@ pub fn build_document(
         ),
         ("QUOTE_SUPPORT_TERMS".into(), clean(values, "support_terms")),
         ("QUOTE_NOTE".into(), clean(values, "note")),
+        ("QUOTE_INTRO".into(), pick_intro(values).to_owned()),
     ]));
     let mut lists = render_context::lists_from_lines(&lines, &[features.to_vec()]);
     let item_rows = lists
@@ -210,6 +217,13 @@ pub fn build_document(
         row.insert(
             "ITEM_PRICE".into(),
             unit_price_text(line.unit_price_pre_vat),
+        );
+        row.insert(
+            "ITEM_PRICE_VAT".into(),
+            unit_price_text(pricing::unit_price_with_vat(
+                line.unit_price_pre_vat,
+                line.vat_rate,
+            )),
         );
     }
     let file_name = format!(
@@ -238,6 +252,28 @@ pub fn render_document(
             legacy_party_a_rows: false,
         })
         .map_err(|error| ServiceError::Invalid(format!("Không sinh được báo giá: {error}")))
+}
+
+/// Khóa `intro_index` (1–3) ghim đoạn giới thiệu; không có thì chọn ngẫu nhiên.
+fn pick_intro(values: &BTreeMap<String, String>) -> &'static str {
+    let pinned = clean(values, "intro_index")
+        .parse::<usize>()
+        .ok()
+        .filter(|n| (1..=INTRODUCTIONS.len()).contains(n));
+    let index = match pinned {
+        Some(n) => n - 1,
+        None => {
+            use std::hash::{BuildHasher, Hasher};
+            let mut hasher = std::collections::hash_map::RandomState::new().build_hasher();
+            hasher.write_u128(
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map_or(0, |elapsed| elapsed.as_nanos()),
+            );
+            (hasher.finish() % INTRODUCTIONS.len() as u64) as usize
+        }
+    };
+    INTRODUCTIONS[index]
 }
 
 fn parse_number(value: Option<&Value>, label: &str, money: bool) -> Result<Decimal, ServiceError> {

@@ -737,7 +737,8 @@
     "quote_date": "05/01/2026",
     "valid_until": "2026-02-05",
     "quote_number": "BG-01",
-    "items_json": "[{\"name\": \"G\\u00f3i A\", \"unit\": \"g\\u00f3i\", \"quantity\": \"2\", \"periods\": \"12\", \"price\": \"1.000.000\", \"vat\": \"10\"}, {\"name\": \"G\\u00f3i B\", \"unit\": \"\", \"quantity\": \"1,5\", \"periods\": \"1\", \"price\": \"82,5\", \"vat\": \"8\"}]"
+    "items_json": "[{\"name\": \"G\\u00f3i A\", \"unit\": \"g\\u00f3i\", \"quantity\": \"2\", \"periods\": \"12\", \"price\": \"1.000.000\", \"vat\": \"10\"}, {\"name\": \"G\\u00f3i B\", \"unit\": \"\", \"quantity\": \"1,5\", \"periods\": \"1\", \"price\": \"82,5\", \"vat\": \"8\"}]",
+    "intro_index": "1"
    },
    "context": {
     "QUOTE_ISSUER_NAME": "Công ty Mẫu",
@@ -766,7 +767,8 @@
     "QUOTE_PAYMENT_TERMS": "",
     "QUOTE_DELIVERY_TERMS": "",
     "QUOTE_SUPPORT_TERMS": "",
-    "QUOTE_NOTE": ""
+    "QUOTE_NOTE": "",
+    "QUOTE_INTRO": "Phần mềm quản lý y tế cơ sở là giải pháp số hóa toàn diện giúp các trạm y tế xã, phường chuẩn hóa quy trình khám chữa bệnh, quản lý hồ sơ sức khỏe điện tử và liên thông dữ liệu bảo hiểm y tế (BHYT) một cách chính xác. Hệ thống giúp giảm tải tối đa áp lực sổ sách thủ công cho đội ngũ y bác sĩ, đồng thời hỗ trợ tuyến trên theo dõi, thống kê tình hình dịch tễ và chăm sóc sức khỏe cộng đồng theo thời gian thực."
    },
    "lists": {
     "items": [
@@ -780,7 +782,8 @@
       "ITEM_VAT_RATE": "10%",
       "ITEM_VAT_AMOUNT": "2.400.000",
       "ITEM_AMOUNT_TOTAL": "26.400.000",
-      "ITEM_PERIODS": "12"
+      "ITEM_PERIODS": "12",
+      "ITEM_PRICE_VAT": "1.100.000"
      },
      {
       "ITEM_NO": "2",
@@ -792,7 +795,8 @@
       "ITEM_VAT_RATE": "8%",
       "ITEM_VAT_AMOUNT": "10",
       "ITEM_AMOUNT_TOTAL": "134",
-      "ITEM_PERIODS": "1"
+      "ITEM_PERIODS": "1",
+      "ITEM_PRICE_VAT": "89"
      }
     ],
     "features": [
@@ -820,31 +824,32 @@
      "Kính gửi",
      "Trạm Y tế xã Sông Xanh ·  · MST ",
      "Người liên hệ:  · Địa điểm báo giá: ",
+     "Phần mềm quản lý y tế cơ sở là giải pháp số hóa toàn diện giúp các trạm y tế xã, phường chuẩn hóa quy trình khám chữa bệnh, quản lý hồ sơ sức khỏe điện tử và liên thông dữ liệu bảo hiểm y tế (BHYT) một cách chính xác. Hệ thống giúp giảm tải tối đa áp lực sổ sách thủ công cho đội ngũ y bác sĩ, đồng thời hỗ trợ tuyến trên theo dõi, thống kê tình hình dịch tễ và chăm sóc sức khỏe cộng đồng theo thời gian thực.",
      "Danh mục chào giá",
      "STT",
      "Hàng hóa, dịch vụ",
-     "ĐVT",
-     "SL/kỳ",
-     "Số kỳ",
-     "Đơn giá",
+     "Số cơ sở",
+     "Số tháng",
+     "Đơn giá chưa VAT\n1 cơ sở /tháng",
      "VAT",
-     "Thành tiền (VNĐ)",
+     "Đơn giá có VAT\n1 cơ sở /tháng",
+     "Thành tiền sau VAT (VNĐ)",
      "1",
      "Gói A",
-     "gói",
      "2",
      "12",
      "1.000.000",
      "10%",
-     "Trước thuế: 24.000.000\nThuế: 2.400.000\nSau thuế: 26.400.000",
+     "1.100.000",
+     "26.400.000",
      "2",
      "Gói B",
-     "",
      "1.5",
      "1",
      "82,5",
      "8%",
-     "Trước thuế: 124\nThuế: 10\nSau thuế: 134",
+     "89",
+     "134",
      "",
      "CỘNG",
      "",
@@ -852,7 +857,7 @@
      "",
      "",
      "",
-     "Trước thuế: 24.000.124\nThuế: 2.400.010\nSau thuế: 26.400.134",
+     "26.400.134",
      "Phạm vi chức năng",
      "STT",
      "Chức năng",
@@ -863,7 +868,7 @@
      "Thanh toán: ",
      "Giao hàng, triển khai: ",
      "Hỗ trợ, bảo hành: ",
-     "Ghi chú: ",
+     "Ghi chú: Thành tiền = Đơn giá có VAT * Số cơ sở * Số tháng",
      "Bằng chữ: Hai mươi sáu triệu, bốn trăm nghìn, một trăm ba mươi bốn đồng",
      "Trân trọng báo giá. Đơn vị báo giá chịu trách nhiệm về nội dung và hiệu lực nêu trên.",
      ", ngày 05/01/2026",
@@ -872,9 +877,6 @@
     ],
     "word/footer1.xml": [
      "Công ty Mẫu ·  · "
-    ],
-    "word/header1.xml": [
-     ""
     ]
    }
   }

@@ -1090,11 +1090,14 @@ fn generate_manual(layout_idx: i32) {
             ("quote_date".into(), hub.get_manual_quote_date().into()),
             ("valid_until".into(), hub.get_manual_valid_until().into()),
             ("note".into(), hub.get_manual_note().into()),
+            ("subject".into(), hub.get_manual_subject().into()),
+            ("place".into(), hub.get_manual_place().into()),
         ])
     }) else {
         return;
     };
     values.insert("items_json".into(), items_json);
+    fill_subject_and_place(&mut values, &items);
 
     let doc = match build_document(&values, &[]) {
         Ok(d) => d,
@@ -1111,6 +1114,28 @@ fn generate_manual(layout_idx: i32) {
         }
     };
     save_docx(&doc.file_name, &bytes);
+}
+
+/// Tiêu đề trống thì lấy tên hạng mục đầu; nơi lập trống thì lấy phần cuối của địa chỉ đơn vị.
+fn fill_subject_and_place(values: &mut BTreeMap<String, String>, items: &[ItemDraft]) {
+    let blank = |values: &BTreeMap<String, String>, key: &str| {
+        values.get(key).is_none_or(|value| value.trim().is_empty())
+    };
+    if blank(values, "subject")
+        && let Some(item) = items.first()
+    {
+        values.insert("subject".into(), item.name.trim().to_owned());
+    }
+    if blank(values, "place")
+        && let Some(place) = values
+            .get("issuer_address")
+            .and_then(|address| address.rsplit(',').next())
+            .map(str::trim)
+            .filter(|place| !place.is_empty())
+    {
+        let place = place.to_owned();
+        values.insert("place".into(), place);
+    }
 }
 
 fn install_request_samples() {

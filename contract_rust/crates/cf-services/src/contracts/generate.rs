@@ -5,7 +5,8 @@ use std::{
 };
 
 use cf_core::{
-    fmt::fmt_currency, lifecycle::ContractStatus, names::make_output_filename, template_rules,
+    fmt::fmt_currency, lifecycle::ContractStatus, names::make_output_filename, pricing,
+    template_rules,
 };
 use cf_db::{
     change::{Change, ChangeValue},
@@ -135,7 +136,7 @@ pub fn generate_docx_with(
     {
         auto_pricing_description(ctx.store(), &contract, &customer)
     } else {
-        None
+        refreshed_items_description(ctx.store(), &contract)
     };
 
     let compiled = ctx.templates_mut().get_or_compile(&template_path)?;
@@ -190,10 +191,30 @@ pub fn generate_docx_with(
         now_local,
     );
     fs::create_dir_all(&ctx.paths().output_contracts)?;
-    let (file_path, file_name) =
-        write_new_file(&ctx.paths().output_contracts, &file_name, &rendered).map_err(|error| {
-            ServiceError::Invalid(format!("Không ghi được file hợp đồng: {error}"))
-        })?;
+    let existing = old_file_path
+        .as_deref()
+        .map(|path| ctx.paths().resolve_stored(path))
+        .filter(|path| is_in_directory(path, &ctx.paths().output_contracts));
+    // Sinh lại thì ghi đè ngay file cũ (giữ nguyên tên và đường dẫn); chưa có file hoặc file
+    // nằm ngoài thư mục hợp đồng của app thì tạo file mới.
+    let (file_path, file_name, created_new) = match existing {
+        Some(path) => {
+            overwrite_file(&path, &rendered)?;
+            let name = path
+                .file_name()
+                .and_then(|part| part.to_str())
+                .unwrap_or(&file_name)
+                .to_owned();
+            (path, name, false)
+        }
+        None => {
+            let (path, name) = write_new_file(&ctx.paths().output_contracts, &file_name, &rendered)
+                .map_err(|error| {
+                    ServiceError::Invalid(format!("Không ghi được file hợp đồng: {error}"))
+                })?;
+            (path, name, true)
+        }
+    };
 
     let bundle_path = if attachments.is_empty() {
         None
@@ -204,13 +225,17 @@ pub fn generate_docx_with(
         let bytes = match super::attachments::build_bundle_zip(&items) {
             Ok(bytes) => bytes,
             Err(error) => {
-                remove_quietly(&file_path);
+                if created_new {
+                    remove_quietly(&file_path);
+                }
                 return Err(error);
             }
         };
         let directory = ctx.paths().output_bundles.join(contract_id.to_string());
         if let Err(error) = fs::create_dir_all(&directory) {
-            remove_quietly(&file_path);
+            if created_new {
+                remove_quietly(&file_path);
+            }
             return Err(error.into());
         }
         let stem = Path::new(&file_name)
@@ -220,7 +245,9 @@ pub fn generate_docx_with(
         match write_new_file(&directory, &format!("{stem}_kem_theo.zip"), &bytes) {
             Ok((path, _)) => Some(path),
             Err(error) => {
-                remove_quietly(&file_path);
+                if created_new {
+                    remove_quietly(&file_path);
+                }
                 return Err(ServiceError::Invalid(format!(
                     "Không ghi được file ZIP văn bản kèm theo: {error}"
                 )));
@@ -266,7 +293,7 @@ pub fn generate_docx_with(
         ) {
             Ok(status_changes) => changes.extend(status_changes),
             Err(error) => {
-                cleanup_new_files(&file_path, bundle_path.as_deref());
+                cleanup_new_files(&file_path, bundle_path.as_deref(), created_new);
                 return Err(error);
             }
         }
@@ -279,7 +306,7 @@ pub fn generate_docx_with(
         now_utc,
     ));
     if let Err(error) = ctx.store_mut().apply(changes) {
-        cleanup_new_files(&file_path, bundle_path.as_deref());
+        cleanup_new_files(&file_path, bundle_path.as_deref(), created_new);
         return Err(error.into());
     }
 
@@ -300,6 +327,44 @@ pub fn generate_docx_with(
         bundle_path,
         attachments_count: attachment_templates.len(),
     })
+}
+
+/// Hợp đồng nhiều dòng tạo trước đây lưu mô tả tự sinh dạng "Tên: số tiền. Tổng cộng: …".
+/// Nếu mô tả đang lưu đúng là bản tự sinh đó (người dùng chưa sửa) thì viết lại theo công thức
+/// kèm tên cơ sở; mô tả người dùng đã sửa tay được giữ nguyên.
+fn refreshed_items_description(store: &cf_db::store::Store, contract: &Contract) -> Option<String> {
+    if contract.pricing_model != "items" {
+        return None;
+    }
+    let stored = contract.pricing_description.as_deref()?.trim();
+    let mut items = store
+        .items
+        .values()
+        .filter(|item| item.contract_id == contract.id)
+        .collect::<Vec<_>>();
+    items.sort_by_key(|item| (item.sort_order, item.id));
+    let lines = items
+        .into_iter()
+        .map(|item| pricing::Line {
+            description: item.description.clone(),
+            unit_label: item.unit_label.clone().unwrap_or_default(),
+            quantity: item.quantity,
+            period_count: item.period_count,
+            unit_price_pre_vat: item.unit_price_pre_vat.unwrap_or_default(),
+            vat_rate: item.vat_rate,
+            amount_pre_vat: item.amount_pre_vat,
+            vat_amount: item.vat_amount,
+            amount_total: item.amount_total,
+            product_id: item.product_id,
+            note: item.note.clone().unwrap_or_default(),
+        })
+        .collect::<Vec<_>>();
+    let totals = pricing::sum_lines(&lines).ok()?;
+    if stored != pricing::describe(&lines, &totals) {
+        return None;
+    }
+    let updated = pricing::describe_with_units(&lines, &totals, &contract.selected_unit_names);
+    (updated != stored).then_some(updated)
 }
 
 fn auto_pricing_description(
@@ -382,8 +447,10 @@ fn render_snapshot(data: &RenderData) -> Json {
     Json::Object(snapshot)
 }
 
-fn cleanup_new_files(file_path: &Path, bundle_path: Option<&Path>) {
-    remove_quietly(file_path);
+fn cleanup_new_files(file_path: &Path, bundle_path: Option<&Path>, created_new: bool) {
+    if created_new {
+        remove_quietly(file_path);
+    }
     if let Some(path) = bundle_path {
         remove_quietly(path);
     }
@@ -402,6 +469,32 @@ fn cleanup_old_bundles(directory: &Path, keep: Option<&Path>) {
     if keep.is_none() {
         let _ = fs::remove_dir(directory);
     }
+}
+
+/// File nằm trực tiếp trong `directory` và đang tồn tại.
+fn is_in_directory(path: &Path, directory: &Path) -> bool {
+    if !path.is_file() {
+        return false;
+    }
+    let canonical = |value: &Path| fs::canonicalize(value).ok();
+    match (path.parent().and_then(canonical), canonical(directory)) {
+        (Some(parent), Some(directory)) => parent == directory,
+        _ => false,
+    }
+}
+
+/// Ghi đè file bằng cách ghi tạm cạnh nó rồi đổi tên, để lỗi giữa chừng không làm hỏng file cũ.
+/// Word đang mở file thì đổi tên bị từ chối nên báo người dùng đóng file.
+fn overwrite_file(path: &Path, bytes: &[u8]) -> Result<(), ServiceError> {
+    let temp = path.with_extension("docx.tmp");
+    fs::write(&temp, bytes)
+        .map_err(|error| ServiceError::Invalid(format!("Không ghi được file hợp đồng: {error}")))?;
+    fs::rename(&temp, path).map_err(|error| {
+        remove_quietly(&temp);
+        ServiceError::Invalid(format!(
+            "Không ghi đè được file hợp đồng (nếu đang mở trong Word, hãy đóng file rồi sinh lại): {error}"
+        ))
+    })
 }
 
 fn remove_quietly(path: &Path) {

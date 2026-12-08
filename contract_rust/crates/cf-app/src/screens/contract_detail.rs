@@ -194,7 +194,7 @@ pub fn install(ui: &MainWindow, worker: &Worker<Ctx>, feedback: &Rc<Feedback>) {
         };
         feedback.confirm(
             "Sinh file .docx",
-            "Sinh file .docx? File cũ (nếu có) sẽ bị ghi đè.",
+            "Sinh lại file .docx theo thông tin hiện tại của hợp đồng và khách hàng? File cũ (nếu có) sẽ bị ghi đè; nếu đang mở trong Word, hãy đóng trước.",
             generate,
         );
     });

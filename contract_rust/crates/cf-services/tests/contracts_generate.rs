@@ -159,3 +159,41 @@ fn document_xml(bytes: &[u8]) -> String {
     let index = package.entry_index("word/document.xml").expect("document");
     String::from_utf8(package.read_entry(index).expect("read document")).expect("utf8")
 }
+
+#[test]
+fn regenerate_overwrites_the_same_file_with_current_customer_info() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let mut ctx = context(dir.path());
+    let first = generate_docx(&mut ctx, 1, &[]).expect("generate first");
+    let customer_id = ctx.store().contracts[&1].customer_id;
+    let name = "CÔNG TY TÊN MỚI SAU KHI SỬA".to_owned();
+    ctx.store_mut()
+        .customers
+        .get_mut(&customer_id)
+        .expect("customer")
+        .legal_name = name.clone();
+
+    let second = generate_docx(&mut ctx, 1, &[]).expect("regenerate");
+    assert_eq!(second.file_path, first.file_path);
+    assert_eq!(second.file_name, first.file_name);
+    assert_eq!(
+        ctx.store().contracts[&1].output_file_path.as_deref(),
+        Some(first.file_path.to_string_lossy().as_ref())
+    );
+    let files = std::fs::read_dir(&ctx.paths().output_contracts)
+        .expect("dir")
+        .count();
+    assert_eq!(files, 1, "không được sinh thêm file hoặc để lại file tạm");
+    let bytes = std::fs::read(&second.file_path).expect("read docx");
+    let texts = cf_docx::inspect::docx_texts(&bytes)
+        .expect("inspect docx")
+        .into_values()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(
+        texts.to_lowercase().contains(&name.to_lowercase()) || texts.contains(&name),
+        "{}",
+        &texts[..texts.len().min(600)]
+    );
+}

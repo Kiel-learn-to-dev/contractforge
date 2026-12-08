@@ -183,3 +183,74 @@ fn merges_files_from_environment() {
         .collect();
     std::fs::write(out, merge_documents(&docs).unwrap()).unwrap();
 }
+
+fn doc_with_style(style_id: &str, name: &str, body_text: &str, extra: &str) -> Vec<u8> {
+    use std::io::Write;
+    let mut out = Vec::new();
+    {
+        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(&mut out));
+        let options = zip::write::SimpleFileOptions::default();
+        let files: [(&str, String); 4] = [
+            (
+                "[Content_Types].xml",
+                r#"<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>"#.to_owned(),
+            ),
+            (
+                "_rels/.rels",
+                r#"<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>"#.to_owned(),
+            ),
+            (
+                "word/_rels/document.xml.rels",
+                r#"<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>"#.to_owned(),
+            ),
+            (
+                "word/document.xml",
+                format!(
+                    r#"<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:pStyle w:val="{style_id}"/></w:pPr><w:r><w:t>{body_text}</w:t></w:r></w:p><w:sectPr><w:pgSz w:w="11907" w:h="16840"/></w:sectPr></w:body></w:document>"#
+                ),
+            ),
+        ];
+        for (name, content) in files {
+            zip.start_file(name, options).unwrap();
+            zip.write_all(content.as_bytes()).unwrap();
+        }
+        zip.start_file("word/styles.xml", options).unwrap();
+        zip.write_all(
+            format!(
+                r#"<?xml version="1.0" encoding="UTF-8"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:default="1" w:styleId="{style_id}"><w:name w:val="{name}"/>{extra}</w:style></w:styles>"#
+            )
+            .as_bytes(),
+        )
+        .unwrap();
+        zip.finish().unwrap();
+    }
+    out
+}
+
+#[test]
+fn imported_styles_never_reuse_a_name_of_the_base_document() {
+    // Mẫu gốc: style mặc định "Normal" có id Binhthng. Văn bản kèm theo: "Normal" id Normal
+    // với giãn dòng khác. Word gộp theo tên nên phải đổi tên, và không được là style mặc định.
+    let base = doc_with_style("Binhthng", "Normal", "Hop dong", "<w:pPr/>");
+    let attachment = doc_with_style(
+        "Normal",
+        "Normal",
+        "Bien ban",
+        r#"<w:pPr><w:spacing w:after="160" w:line="259" w:lineRule="auto"/></w:pPr>"#,
+    );
+    let merged = merge_documents(&[base, attachment]).unwrap();
+    let styles = entry(&merged, "word/styles.xml");
+
+    let names: Vec<&str> = styles
+        .split("<w:name w:val=\"")
+        .skip(1)
+        .map(|part| part.split('"').next().unwrap())
+        .collect();
+    let mut sorted = names.clone();
+    sorted.sort_by_key(|name| name.to_lowercase());
+    sorted.dedup_by_key(|name| name.to_lowercase());
+    assert_eq!(sorted.len(), names.len(), "tên style trùng nhau: {names:?}");
+    assert_eq!(styles.matches(r#"w:default="1""#).count(), 1, "{styles}");
+    assert!(styles.contains(r#"w:styleId="Binhthng""#));
+    assert!(styles.contains(r#"w:styleId="Normal""#));
+}

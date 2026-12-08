@@ -399,7 +399,11 @@ pub fn apply_lines(contract: &mut Contract, lines: &[Line], totals: &pricing::To
         .as_deref()
         .is_none_or(str::trim_is_empty)
     {
-        contract.pricing_description = Some(pricing::describe(lines, totals));
+        contract.pricing_description = Some(pricing::describe_with_units(
+            lines,
+            totals,
+            &contract.selected_unit_names,
+        ));
     }
 }
 

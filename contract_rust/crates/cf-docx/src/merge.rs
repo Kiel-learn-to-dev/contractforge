@@ -224,6 +224,15 @@ fn merge_styles(
             renames.insert(c[1].to_owned(), format!("{}_{tag}", &c[1]));
         }
     }
+    // Word nhận style theo TÊN (w:name), không theo styleId: hai style cùng tên bị coi là một
+    // và định nghĩa nhập sau đè lên style gốc (giãn dòng, before/after, số thứ tự của biên bản
+    // kèm theo lan sang hợp đồng). Vì vậy style nhập vào phải có tên chưa dùng, và không được
+    // giữ cờ mặc định.
+    let name_re = regex(r#"<w:name w:val="([^"]*)""#);
+    let mut used_names: BTreeSet<String> = re
+        .find_iter(base)
+        .filter_map(|m| name_re.captures(m.as_str()).map(|c| c[1].to_lowercase()))
+        .collect();
     let mut appended = String::new();
     for c in re.captures_iter(other) {
         let id = &c[1];
@@ -237,6 +246,27 @@ fn merge_styles(
                 &format!(r#"w:styleId="{new_id}""#),
                 1,
             );
+        }
+        if let Some(name) = name_re.captures(&text).map(|n| n[1].to_owned()) {
+            let mut unique = name.clone();
+            let mut attempt = 0;
+            while used_names.contains(&unique.to_lowercase()) {
+                attempt += 1;
+                unique = if attempt == 1 {
+                    format!("{name} ({tag})")
+                } else {
+                    format!("{name} ({tag}-{attempt})")
+                };
+            }
+            if unique != name {
+                text = text.replacen(
+                    &format!(r#"<w:name w:val="{name}""#),
+                    &format!(r#"<w:name w:val="{unique}""#),
+                    1,
+                );
+                text = text.replacen(r#" w:default="1""#, "", 1);
+            }
+            used_names.insert(unique.to_lowercase());
         }
         appended.push_str(&offset_num_ids(&text, num_offset));
     }

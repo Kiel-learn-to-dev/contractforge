@@ -3,6 +3,25 @@
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 đánh phiên bản theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Chưa phát hành]
+
+### Thay đổi
+
+- **Báo giá tự nhập, mẫu 2 ("Báo giá trang trọng")** viết lại theo mẫu chuẩn: khung đầu chấm
+  chấm (đơn vị, số, ngày), tiêu đề, "Kính gửi", đoạn giới thiệu phần mềm, bảng giá, ghi chú
+  công thức, bằng chữ, nơi lập và tên đơn vị ký.
+- **Cả 5 mẫu báo giá tự nhập** dùng chung bảng giá 8 cột: STT, hàng hóa dịch vụ, số cơ sở,
+  số tháng, đơn giá chưa VAT 1 cơ sở/tháng, VAT, đơn giá có VAT 1 cơ sở/tháng, thành tiền sau VAT.
+  Thành tiền = đơn giá có VAT x số cơ sở x số tháng. Bỏ cột ĐVT và kiểu "trước thuế/thuế/sau thuế"
+  trong một ô.
+- **Đoạn giới thiệu phần mềm** (`QUOTE_INTRO`) chọn ngẫu nhiên một trong 3 đoạn mỗi lần sinh.
+- Form báo giá tự nhập thêm hai ô "Tiêu đề báo giá" và "Nơi lập". Để trống thì lấy tên hạng mục
+  đầu và phần cuối của địa chỉ đơn vị.
+- Mẫu 2 bỏ chân trang cũ; các dòng "Địa chỉ", "Mã số thuế", "Người liên hệ" của người nhận và
+  "Ghi chú thêm" chỉ hiện khi có dữ liệu.
+- Script dựng lại 5 mẫu: `contract_rust/tools/gen_quote_templates.ps1`. Fixture
+  `template_analysis.json` và `docx_render.json` của 5 mẫu này được cập nhật tay theo mẫu mới.
+
 ## [0.10.2] — 24/11/2026
 
 ### Thêm mới

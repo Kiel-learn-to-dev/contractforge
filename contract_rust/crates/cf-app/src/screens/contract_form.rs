@@ -17,7 +17,7 @@ use cf_services::{
         create::{ContractForm, CreateOptions, create_draft},
         generate::{AttachmentOutput, generate_docx_with},
         options::{ProductBrief, TemplateOption, product_options},
-        preview::price_preview,
+        preview::price_preview_with_units,
         suggest::{Facility, customer_facilities, suggest_number},
     },
     settings::{get_party_b_settings, is_organization_profile_complete},
@@ -122,6 +122,7 @@ struct Refresh {
     suggest_number: bool,
     unit_count: i64,
     manual_unit_override: Option<i64>,
+    unit_names: Vec<String>,
     reload_facilities: bool,
 }
 
@@ -575,6 +576,12 @@ fn refresh_ex(suggest: bool, reload_facilities: bool) {
                 suggest_number: suggest && !screen.input.manual_number,
                 unit_count,
                 manual_unit_override,
+                unit_names: screen
+                    .facilities
+                    .iter()
+                    .filter(|f| f.checked)
+                    .map(|f| f.name.clone())
+                    .collect(),
                 reload_facilities,
             },
         )
@@ -616,6 +623,14 @@ fn compute(ctx: &mut Ctx, request: &Refresh) -> Computed {
         Some(customer_facilities(store, request.customer_id).facilities)
     } else {
         None
+    };
+    let unit_names: Vec<String> = match facilities.as_deref() {
+        Some(list) => list
+            .iter()
+            .filter(|f| f.checked)
+            .map(|f| f.name.clone())
+            .collect(),
+        None => request.unit_names.clone(),
     };
     let effective_units = request.manual_unit_override.unwrap_or_else(|| {
         facilities
@@ -665,7 +680,7 @@ fn compute(ctx: &mut Ctx, request: &Refresh) -> Computed {
                         .into_iter()
                         .map(|id| item_with_qty(id, effective_units))
                         .collect();
-                    price_preview(store, &items, months, true)
+                    price_preview_with_units(store, &items, months, true, Some(&unit_names))
                         .map(|p| {
                             let lines = p
                                 .lines

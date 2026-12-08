@@ -261,6 +261,11 @@ export component QuotationScreen inherits VerticalLayout {
                         DateInput { height: Theme.control-height; width: 150px; placeholder-text: "Hiệu lực đến"; text <=> QuotationHub.manual-valid-until; }
                         LineEdit { min-width: 0px; height: Theme.control-height; horizontal-stretch: 1; placeholder-text: "Ghi chú"; text <=> QuotationHub.manual-note; }
                     }
+                    HorizontalLayout {
+                        spacing: 10px;
+                        LineEdit { min-width: 0px; height: Theme.control-height; horizontal-stretch: 1; placeholder-text: "Tiêu đề báo giá (để trống: lấy tên hạng mục đầu)"; text <=> QuotationHub.manual-subject; }
+                        LineEdit { height: Theme.control-height; width: 240px; placeholder-text: "Nơi lập (để trống: lấy từ địa chỉ)"; text <=> QuotationHub.manual-place; }
+                    }
                 }
             }
 

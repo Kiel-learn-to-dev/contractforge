@@ -65,6 +65,46 @@ fn creates_items_contract_and_event_in_single_batch() {
 }
 
 #[test]
+fn items_contract_describes_price_as_formula_with_unit_names() {
+    let dir = tempfile::tempdir().expect("temporary directory");
+    let mut ctx = context(&dir);
+    let form = ContractForm {
+        contract_number: "07/G1/2026".into(),
+        customer_id: 1,
+        product_id: Some(1),
+        template_id: None,
+        start_date: NaiveDate::from_ymd_opt(2026, 1, 1),
+        end_date: NaiveDate::from_ymd_opt(2026, 12, 31),
+        month_count: Some(12),
+        selected_unit_names: vec!["TYT A".into(), "Điểm trạm B".into()],
+        items: vec![cf_core::pricing::ItemInput {
+            product_id: 1,
+            description: "Gói chính G1".into(),
+            quantity: "2".into(),
+            unit_price_pre_vat: None,
+            vat_rate: None,
+            amount_pre_vat_override: None,
+            note: String::new(),
+        }],
+        ..ContractForm::default()
+    };
+    let id = create_draft(&mut ctx, form, CreateOptions::default()).expect("create draft");
+    let description = ctx.store().contracts[&id]
+        .pricing_description
+        .clone()
+        .expect("mô tả giá");
+    assert!(
+        description.starts_with("Số tiền = Đơn giá có VAT ("),
+        "{description}"
+    );
+    assert!(
+        description.contains(" VNĐ) × 2 cơ sở (TYT A; Điểm trạm B) × 12 tháng = "),
+        "{description}"
+    );
+    assert!(description.ends_with(" VNĐ"), "{description}");
+}
+
+#[test]
 fn item_totals_override_legacy_values_but_keep_user_text_and_clean_units() {
     let dir = tempfile::tempdir().expect("temporary directory");
     let mut ctx = context(&dir);
