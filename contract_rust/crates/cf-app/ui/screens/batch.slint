@@ -2,7 +2,7 @@ import { CheckBox, LineEdit, ProgressIndicator, ScrollView } from "std-widgets.s
 import { Theme } from "../theme.slint";
 import { DateInput } from "../components/date_input.slint";
 import { SearchableCombo } from "../components/searchable_combo.slint";
-import { Card, CfButton, StatusBadge } from "../components/common.slint";
+import { Card, CfButton, StatusBadge, BackLink } from "../components/common.slint";
 import { BatchHub } from "../globals.slint";
 
 // S18 — Sinh hợp đồng hàng loạt (Form 2 cột + Xem trước chỉnh sửa được, Chạy nền + Kết quả, Nhập Excel).
@@ -19,7 +19,7 @@ export component BatchScreen inherits VerticalLayout {
             HorizontalLayout {
                 min-height: 36px;
                 spacing: Theme.gap;
-                Text { wrap: word-wrap; text: "Chọn sản phẩm, mẫu, danh sách khách hàng → xem trước và sinh hàng loạt"; font-size: Theme.font-body; color: Theme.text-muted; vertical-alignment: center; }
+                Text { wrap: word-wrap; text: "Chọn sản phẩm, mẫu, danh sách khách hàng, xem trước rồi sinh hàng loạt"; font-size: Theme.font-body; color: Theme.text-muted; vertical-alignment: center; }
                 Rectangle { horizontal-stretch: 1; }
                 CfButton { text: "Import từ Excel (.xlsx/.xls)"; variant: "outline-primary"; clicked => { BatchHub.open-import(); } }
             }
@@ -242,7 +242,7 @@ export component BatchScreen inherits VerticalLayout {
         HorizontalLayout {
             height: 36px;
             spacing: 8px;
-            CfButton { text: "‹ Quay lại"; enabled: !BatchHub.running; clicked => { BatchHub.back-to-form(); } }
+            BackLink { text: "Quay lại"; enabled: !BatchHub.running; clicked => { BatchHub.back-to-form(); } }
             Text { text: "Kết quả chạy lô"; font-size: Theme.font-title; font-weight: 700; color: Theme.text; vertical-alignment: center; }
             Rectangle { horizontal-stretch: 1; }
             if BatchHub.running : CfButton { text: "Hủy lô"; variant: "danger"; clicked => { BatchHub.cancel-batch(); } }
@@ -291,7 +291,7 @@ export component BatchScreen inherits VerticalLayout {
             HorizontalLayout {
                 height: 36px;
                 spacing: 8px;
-                CfButton { text: "‹ Quay lại"; clicked => { BatchHub.back-to-form(); } }
+                BackLink { text: "Quay lại"; clicked => { BatchHub.back-to-form(); } }
                 Text { text: "Sinh hàng loạt từ Excel"; font-size: Theme.font-title; font-weight: 700; color: Theme.text; vertical-alignment: center; }
                 Rectangle { horizontal-stretch: 1; }
                 CfButton { text: "Tải file Excel mẫu"; variant: "outline-primary"; clicked => { BatchHub.download-excel-template(); } }

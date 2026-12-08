@@ -189,6 +189,7 @@ export component QuotationScreen inherits VerticalLayout {
                         spacing: 10px;
                         SearchableCombo { height: Theme.control-height; horizontal-stretch: 1; model: QuotationHub.layout-names; current-index <=> QuotationHub.layout-index; }
                         CfButton { text: "Tải mẫu trống"; variant: "outline-primary"; clicked => { QuotationHub.manual-download-blank(QuotationHub.layout-index); } }
+                        CfButton { text: "Mở thư mục mẫu"; variant: "outline-primary"; clicked => { QuotationHub.manual-open-layouts(); } }
                     }
                 }
             }

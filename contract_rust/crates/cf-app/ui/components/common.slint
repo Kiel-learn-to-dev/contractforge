@@ -1,4 +1,6 @@
 import { Theme } from "../theme.slint";
+import { Icon } from "icon.slint";
+export { Icon }
 
 // Nhãn trạng thái. `variant` là một trong: secondary, info, primary, success, warning, danger, dark.
 export component StatusBadge inherits Rectangle {
@@ -20,18 +22,27 @@ export component StatusBadge inherits Rectangle {
         : variant == "dark" ? Theme.dark-fg
         : Theme.secondary-fg;
 
+    in property <string> icon;
+
     background: bg;
     border-radius: 11px;
     height: 22px;
-    width: label-text.preferred-width + 16px;
+    width: label-text.preferred-width + (root.icon != "" ? 18px : 0px) + 16px;
 
-    label-text := Text {
-        text: root.label;
-        color: root.fg;
-        font-size: Theme.font-small;
-        font-weight: 600;
-        horizontal-alignment: center;
-        vertical-alignment: center;
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 4px;
+        alignment: center;
+        if root.icon != "" : Icon { name: root.icon; size: 13px; color: root.fg; stroke: 2px; y: (parent.height - self.height) / 2; }
+        label-text := Text {
+            text: root.label;
+            color: root.fg;
+            font-size: Theme.font-small;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
     }
 }
 
@@ -99,10 +110,17 @@ export component CfButton inherits Rectangle {
     in property <string> text;
     in property <string> variant: "secondary"; // "primary" | "secondary" | "outline-primary" | "danger" | "success"
     in property <bool> enabled: true;
+    // Tên icon trong icon.slint; `icon-trailing` đặt icon sau chữ (ví dụ "Xem tất cả" + mũi tên).
+    in property <string> icon;
+    in property <bool> icon-trailing: false;
     callback clicked();
 
+    property <bool> has-icon: root.icon != "";
+    property <color> fg: (variant == "primary" || variant == "danger" || variant == "success") ? white
+        : (variant == "outline-primary" ? Theme.primary : Theme.text-2);
+
     height: Theme.control-height;
-    width: btn-lbl.preferred-width + 24px;
+    width: btn-lbl.preferred-width + (root.has-icon ? (root.text != "" ? 22px : 16px) : 0px) + 24px;
     border-radius: Theme.radius-sm;
     forward-focus: keyboard;
     accessible-role: button;
@@ -136,14 +154,19 @@ export component CfButton inherits Rectangle {
         }
     }
 
-    btn-lbl := Text {
-        text: root.text;
-        font-size: Theme.font-body;
-        font-weight: 600;
-        color: (variant == "primary" || variant == "danger" || variant == "success") ? white
-            : (variant == "outline-primary" ? Theme.primary : Theme.text-2);
-        horizontal-alignment: center;
-        vertical-alignment: center;
+    HorizontalLayout {
+        alignment: center;
+        spacing: 6px;
+        if root.has-icon && !root.icon-trailing : Icon { name: root.icon; color: root.fg; y: (parent.height - self.height) / 2; }
+        btn-lbl := Text {
+            text: root.text;
+            font-size: Theme.font-body;
+            font-weight: 600;
+            color: root.fg;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        if root.has-icon && root.icon-trailing : Icon { name: root.icon; color: root.fg; y: (parent.height - self.height) / 2; }
     }
 
     if keyboard.has-focus : Rectangle {
@@ -176,5 +199,59 @@ export component TabPill inherits Rectangle {
         color: root.active ? white : (ta.has-hover ? Theme.primary : Theme.text-2);
         horizontal-alignment: center;
         vertical-alignment: center;
+    }
+}
+
+// Nút quay lại lên màn cha, luôn đặt đầu tiên ở góc trái hàng tiêu đề của màn con.
+// `text` là tên màn sẽ về (ví dụ "Danh sách hợp đồng"), giống breadcrumb của app desktop.
+export component BackLink inherits Rectangle {
+    in property <string> text: "Quay lại";
+    in property <bool> enabled: true;
+    callback clicked();
+
+    height: Theme.control-height;
+    width: back-lbl.preferred-width + 36px;
+    border-radius: Theme.radius-sm;
+    opacity: root.enabled ? 1.0 : 0.45;
+    background: back-ta.has-hover && root.enabled ? Theme.primary-tint : transparent;
+    forward-focus: back-key;
+    accessible-role: button;
+    accessible-label: "Quay lại " + root.text;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+
+    back-ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+    back-key := FocusScope {
+        width: 0px;
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if event.text == Key.Space || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+    HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 10px;
+        spacing: 4px;
+        Icon { name: "arrow-left"; size: 18px; color: Theme.primary; stroke: 2px; y: (parent.height - self.height) / 2; }
+        back-lbl := Text {
+            text: root.text;
+            color: Theme.primary;
+            font-size: Theme.font-body;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+    if back-key.has-focus : Rectangle {
+        border-radius: Theme.radius-sm;
+        border-width: 2px;
+        border-color: Theme.text;
     }
 }

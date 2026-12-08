@@ -1,6 +1,8 @@
 import { CheckBox, LineEdit, ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
-import { AccentCard, Card, CfButton, StatusBadge } from "../components/common.slint";
+import { AccentCard, Card, CfButton, StatusBadge, BackLink } from "../components/common.slint";
+import { QuotationListCard } from "../components/quotation_list.slint";
+import { CustomerHub } from "../globals.slint";
 import {
     CustomerContractRowData, CustomerDetailDocSlot, CustomerDetailProfile,
     CustomerDocRowData, CustomerUnitRowData,
@@ -88,7 +90,7 @@ export component CustomerDetailScreen inherits VerticalLayout {
             spacing: 10px;
             HorizontalLayout {
                 spacing: 8px;
-                CfButton { y: (parent.height - self.height) / 2; text: "‹ Quay lại"; clicked => { root.back(); } }
+                BackLink { y: (parent.height - self.height) / 2; text: "Khách hàng"; clicked => { root.back(); } }
                 Rectangle {
                     y: (parent.height - self.height) / 2;
                     height: 22px;
@@ -184,7 +186,7 @@ export component CustomerDetailScreen inherits VerticalLayout {
                         padding: Theme.pad;
                         spacing: 8px;
                         HorizontalLayout {
-                            Text { text: "HỒ SƠ GIẤY TỜ (PDF/JPG/PNG ≤ 5 MB)"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; vertical-alignment: center; }
+                            Text { text: "HỒ SƠ GIẤY TỜ (PDF/JPG/PNG, tối đa 5 MB)"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; vertical-alignment: center; }
                             Rectangle { horizontal-stretch: 1; }
                             StatusBadge { label: root.profile.doc-count-text; variant: "secondary"; }
                         }
@@ -269,12 +271,19 @@ export component CustomerDetailScreen inherits VerticalLayout {
                                 padding-left: 10px; padding-right: 10px; spacing: 8px;
                                 Text { width: 145px; text: contract.number; color: Theme.primary; font-weight: 600; vertical-alignment: center; overflow: elide; }
                                 Text { horizontal-stretch: 1; text: contract.product; color: Theme.text; vertical-alignment: center; overflow: elide; }
-                                Text { width: 160px; text: contract.sign-date + " → " + contract.end-date; color: Theme.text-muted; font-size: Theme.font-small; vertical-alignment: center; }
+                                Text { width: 160px; text: contract.sign-date + " – " + contract.end-date; color: Theme.text-muted; font-size: Theme.font-small; vertical-alignment: center; }
                                 Text { width: 115px; text: contract.total; color: Theme.text; font-weight: 600; horizontal-alignment: right; vertical-alignment: center; }
                                 HorizontalLayout { width: 120px; alignment: start; StatusBadge { y: (parent.height - self.height) / 2; label: contract.status-label; variant: contract.status-variant; } }
                             }
                         }
                     }
+                }
+
+                // 3b. Báo giá đã sinh cho khách hàng này
+                QuotationListCard {
+                    rows: CustomerHub.detail-quotations;
+                    empty-text: "Chưa sinh báo giá nào cho khách hàng này. Báo giá sinh ở màn Báo giá sẽ tự ghi vào đây.";
+                    open-file(path) => { CustomerHub.quotation-open(path); }
                 }
 
                 // 4. Cơ sở tính phí

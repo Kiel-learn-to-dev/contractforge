@@ -8,6 +8,7 @@ mod dashboard_view;
 mod dia_chinh;
 mod files;
 mod nav;
+mod quotation_rows;
 mod screens;
 mod ui_helpers;
 mod view;
@@ -651,7 +652,6 @@ fn sync_screen(ui: &MainWindow, nav: &Nav) {
     let screen = nav.current();
     ui.set_current_screen(screen.index());
     ui.set_screen_title(screen.title().into());
-    ui.set_can_go_back(nav.can_go_back());
 }
 
 /// Nút "Làm mới": nạp lại toàn bộ dữ liệu từ file DB rồi vẽ lại các màn hình đang dùng.
@@ -698,8 +698,10 @@ fn wire_navigation(ui: &MainWindow, nav: &Rc<RefCell<Nav>>, worker: &Worker<Ctx>
         let (Some(screen), Some(ui)) = (Screen::from_index(index), weak.upgrade()) else {
             return;
         };
+        // Mục trên thanh bên luôn mở màn gốc của mục đó (danh sách), như các app quản trị
+        // thông thường; màn con (chi tiết, form) chỉ về được bằng nút quay lại của chính nó.
+        reset_section_to_root(&ui, screen);
         if screen == Screen::Dashboard {
-            ui.global::<DashboardHub>().set_submode("overview".into());
             reload_dashboard(ui.as_weak(), &dash_worker);
         } else if screen == Screen::Batch {
             screens::batch::reload();
@@ -711,16 +713,21 @@ fn wire_navigation(ui: &MainWindow, nav: &Rc<RefCell<Nav>>, worker: &Worker<Ctx>
         sync_screen(&ui, &nav);
     });
 
-    let weak = ui.as_weak();
-    let shared = Rc::clone(nav);
-    ui.on_back(move || {
-        let Some(ui) = weak.upgrade() else {
-            return;
-        };
-        let mut nav = shared.borrow_mut();
-        nav.back();
-        sync_screen(&ui, &nav);
-    });
+}
+
+/// Đưa một mục của thanh bên về màn gốc (danh sách / tổng quan).
+fn reset_section_to_root(ui: &MainWindow, screen: Screen) {
+    match screen {
+        Screen::Dashboard => ui.global::<DashboardHub>().set_submode("overview".into()),
+        Screen::Customers => ui.global::<CustomerHub>().set_mode("list".into()),
+        Screen::Products => {
+            ui.set_product_form_visible(false);
+            ui.set_product_import_visible(false);
+        }
+        Screen::Templates => ui.set_template_mode("list".into()),
+        Screen::Contracts => screens::contract_detail::close(),
+        Screen::Generate | Screen::Batch | Screen::Quotations | Screen::Settings => {}
+    }
 }
 
 /// Nạp sẵn các mẫu hợp đồng/báo giá đi kèm bộ cài chỉ khi DB chưa có mẫu nào.

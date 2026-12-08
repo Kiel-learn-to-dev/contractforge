@@ -134,7 +134,7 @@ pub fn load(ctx: &Ctx) -> DashboardView {
             [13, 148, 136],
         ),
         metric(
-            "Sắp hết hạn (≤30d)",
+            "Sắp hết hạn (30 ngày)",
             summary.expiring_soon.to_string(),
             contracts,
             [217, 119, 6],

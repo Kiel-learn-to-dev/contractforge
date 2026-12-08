@@ -1,6 +1,6 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
-import { Card, CfButton, EmptyState, StatusBadge } from "../components/common.slint";
+import { Card, CfButton, EmptyState, StatusBadge, BackLink } from "../components/common.slint";
 import { CustomerTrashRowData } from "../types.slint";
 
 // Thùng rác khách hàng (khôi phục khách hàng đã xóa mềm).
@@ -15,7 +15,7 @@ export component CustomersTrashScreen inherits VerticalLayout {
     HorizontalLayout {
         height: 36px;
         spacing: Theme.gap;
-        CfButton { text: "‹ Quay lại"; clicked => { root.back(); } }
+        BackLink { text: "Khách hàng"; clicked => { root.back(); } }
         Text { text: "Thùng rác khách hàng"; font-size: Theme.font-title; font-weight: 700; color: Theme.text; vertical-alignment: center; }
         StatusBadge { y: (parent.height - self.height) / 2; label: root.rows.length + " đã xóa"; variant: "secondary"; }
         Rectangle { horizontal-stretch: 1; }

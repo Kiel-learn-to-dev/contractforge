@@ -7,7 +7,7 @@ pub mod template;
 pub use contract::{Contract, ContractEvent, ContractItem};
 pub use customer::{Customer, CustomerDocument, CustomerUnit};
 pub use product::Product;
-pub use setting::{AppSetting, QuotationIssuer};
+pub use setting::{AppSetting, QuotationIssuer, QuotationRecord};
 pub use template::ContractTemplate;
 
 use chrono::{NaiveDate, NaiveDateTime};

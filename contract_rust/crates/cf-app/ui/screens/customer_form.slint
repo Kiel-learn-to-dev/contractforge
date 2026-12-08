@@ -2,7 +2,7 @@ import { CheckBox, LineEdit, ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { DateInput } from "../components/date_input.slint";
 import { SearchableCombo } from "../components/searchable_combo.slint";
-import { Card, CfButton, StatusBadge } from "../components/common.slint";
+import { Card, CfButton, StatusBadge, BackLink } from "../components/common.slint";
 import { CustomerFormData, CustomerUnitRowData } from "../types.slint";
 import { CustomerHub } from "../globals.slint";
 
@@ -36,7 +36,7 @@ export component CustomerFormScreen inherits VerticalLayout {
     HorizontalLayout {
         height: 36px;
         spacing: Theme.gap;
-        CfButton { text: "‹ Quay lại"; clicked => { root.cancel(); } }
+        BackLink { text: "Quay lại"; clicked => { root.cancel(); } }
         Text { text: root.form-title; font-size: Theme.font-title; font-weight: 700; color: Theme.text; vertical-alignment: center; }
         Rectangle { horizontal-stretch: 1; }
         CfButton { text: "Hủy"; clicked => { root.cancel(); } }

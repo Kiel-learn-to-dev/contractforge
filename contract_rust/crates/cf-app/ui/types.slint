@@ -219,3 +219,17 @@ export struct BatchImportPreviewRow {
     sign-date: string,
     total-amount: string,
 }
+
+// Một dòng lịch sử báo giá (chi tiết khách hàng / chi tiết hợp đồng).
+export struct QuotationRowData {
+    id: int,
+    date: string,
+    kind: string,
+    title: string,
+    total: string,
+    file-name: string,
+    file-path: string,
+    has-file: bool,
+    linked-here: bool,
+    link-label: string,
+}

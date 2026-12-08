@@ -73,6 +73,40 @@ impl QuotationIssuer {
     }
 }
 
+/// Một lần sinh file báo giá (lịch sử báo giá). `contract_id` là hợp đồng được gán, nếu có.
+#[derive(Debug, Clone, PartialEq)]
+pub struct QuotationRecord {
+    pub id: i64,
+    pub customer_id: Option<i64>,
+    pub contract_id: Option<i64>,
+    pub kind: String,
+    pub title: String,
+    pub customer_name: Option<String>,
+    pub total_amount: Option<rust_decimal::Decimal>,
+    pub quotation_date: Option<chrono::NaiveDate>,
+    pub file_path: Option<String>,
+    pub file_name: Option<String>,
+    pub created_at: chrono::NaiveDateTime,
+}
+
+impl QuotationRecord {
+    pub fn from_row(row: &Row<'_>) -> Result<Self, DbError> {
+        Ok(Self {
+            id: model::required_integer(row, "id")?,
+            customer_id: model::integer(row, "customer_id")?,
+            contract_id: model::integer(row, "contract_id")?,
+            kind: model::required_text(row, "kind")?,
+            title: model::required_text(row, "title")?,
+            customer_name: model::text(row, "customer_name")?,
+            total_amount: model::decimal(row, "total_amount")?,
+            quotation_date: model::date(row, "quotation_date")?,
+            file_path: model::text(row, "file_path")?,
+            file_name: model::text(row, "file_name")?,
+            created_at: model::datetime(row, "created_at")?.unwrap_or_default(),
+        })
+    }
+}
+
 pub fn get_setting(settings: &[AppSetting], key: &str, default: &str) -> String {
     settings
         .iter()

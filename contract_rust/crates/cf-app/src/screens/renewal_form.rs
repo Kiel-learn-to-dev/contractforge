@@ -219,7 +219,7 @@ fn load(ctx: &Ctx, parent_id: i64) -> Result<Loaded, String> {
     );
     let diff_monthly = format!("{} VNĐ/tháng", fmt_currency(Some(defs.comparison.diff)));
     let comparison = format!(
-        "So sánh giá/tháng: Cũ {} VNĐ → Mới {} VNĐ (chênh lệch {} VNĐ)",
+        "So sánh giá/tháng: Cũ {} VNĐ, mới {} VNĐ (chênh lệch {} VNĐ)",
         fmt_currency(Some(defs.comparison.old_per_month)),
         fmt_currency(Some(defs.comparison.new_per_month)),
         fmt_currency(Some(defs.comparison.diff)),

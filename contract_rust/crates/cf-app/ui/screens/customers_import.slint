@@ -1,6 +1,6 @@
 import { LineEdit, ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
-import { Card, CfButton, EmptyState, StatusBadge, TabPill } from "../components/common.slint";
+import { Card, CfButton, EmptyState, StatusBadge, TabPill, BackLink } from "../components/common.slint";
 import { CustomerImportRowData } from "../types.slint";
 import { CustomerHub } from "../globals.slint";
 
@@ -20,7 +20,7 @@ export component CustomersImportScreen inherits VerticalLayout {
     HorizontalLayout {
         height: 36px;
         spacing: Theme.gap;
-        CfButton { text: "‹ Quay lại"; clicked => { root.back(); } }
+        BackLink { text: "Khách hàng"; clicked => { root.back(); } }
         Text { text: "Nhập khách hàng từ Excel"; font-size: Theme.font-title; font-weight: 700; color: Theme.text; vertical-alignment: center; }
         Rectangle { horizontal-stretch: 1; }
         CfButton { text: "Tải file mẫu (.xlsx)"; variant: "outline-primary"; clicked => { root.download-template(); } }

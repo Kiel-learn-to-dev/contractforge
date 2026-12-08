@@ -11,7 +11,7 @@ use crate::{
     DbError,
     model::{
         AppSetting, Contract, ContractEvent, ContractItem, ContractTemplate, Customer,
-        CustomerDocument, CustomerUnit, Product, QuotationIssuer,
+        CustomerDocument, CustomerUnit, Product, QuotationIssuer, QuotationRecord,
     },
     open,
 };
@@ -29,6 +29,7 @@ pub struct Store {
     pub events: BTreeMap<i64, ContractEvent>,
     pub settings: BTreeMap<String, String>,
     pub issuers: BTreeMap<i64, QuotationIssuer>,
+    pub quotations: BTreeMap<i64, QuotationRecord>,
     pub indexes: Indexes,
     pub data_version: i64,
 }
@@ -110,6 +111,12 @@ impl Store {
             QuotationIssuer::from_row,
             |value| value.id,
         )?;
+        let quotations = load_map(
+            &conn,
+            "SELECT * FROM quotations",
+            QuotationRecord::from_row,
+            |value| value.id,
+        )?;
         let mut settings_map = BTreeMap::new();
         let mut statement = conn.prepare("SELECT * FROM app_settings")?;
         let mut rows = statement.query([])?;
@@ -132,6 +139,7 @@ impl Store {
             events,
             settings: settings_map,
             issuers,
+            quotations,
             indexes: Indexes::default(),
             data_version,
         };
@@ -195,6 +203,12 @@ impl Store {
             QuotationIssuer::from_row,
             |value| value.id,
         )?;
+        let quotations = load_map(
+            &self.conn,
+            "SELECT * FROM quotations",
+            QuotationRecord::from_row,
+            |value| value.id,
+        )?;
         let mut settings = BTreeMap::new();
         let mut statement = self.conn.prepare("SELECT * FROM app_settings")?;
         let mut rows = statement.query([])?;
@@ -212,6 +226,7 @@ impl Store {
         self.events = events;
         self.settings = settings;
         self.issuers = issuers;
+        self.quotations = quotations;
         self.data_version = self
             .conn
             .pragma_query_value(None, "data_version", |row| row.get(0))?;

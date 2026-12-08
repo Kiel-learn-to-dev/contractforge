@@ -51,7 +51,6 @@ export component MainWindow inherits Window {
     in property <[string]> screen-titles;
     in property <int> current-screen: 0;
     in property <string> screen-title;
-    in property <bool> can-go-back: false;
     in property <string> version;
 
     in property <bool> toast-shown: false;
@@ -119,7 +118,6 @@ export component MainWindow inherits Window {
 
     callback navigate(int);
     callback refresh-db();
-    callback back();
     callback toast-closed();
     callback confirm-ok();
     callback confirm-cancel();
@@ -268,31 +266,11 @@ export component MainWindow inherits Window {
                     padding-left: 20px;
                     padding-right: 20px;
                     spacing: 12px;
-                    if root.can-go-back : Rectangle {
-                        width: 88px;
-                        height: Theme.control-height;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: Theme.radius-sm;
-                        background: back-ta.has-hover ? Theme.surface-2 : Theme.surface;
-                        border-color: Theme.border-strong;
-                        border-width: 1px;
-                        back-ta := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => { root.back(); }
-                        }
-                        Text {
-                            text: "‹ Quay lại";
-                            color: Theme.text-2;
-                            font-size: Theme.font-small;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                    }
                     PageHeader { title: root.screen-title; }
                     Rectangle { horizontal-stretch: 1; }
                     CfButton {
-                        text: "⟳ Làm mới";
+                        icon: "refresh";
+                        text: "Làm mới";
                         y: (parent.height - self.height) / 2;
                         clicked => { root.refresh-db(); }
                     }

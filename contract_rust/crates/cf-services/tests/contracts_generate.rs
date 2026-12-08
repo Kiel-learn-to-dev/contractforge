@@ -107,7 +107,7 @@ fn merged_output_puts_contract_and_attachments_in_one_docx_without_zip() {
 }
 
 #[test]
-fn exact_layout_legacy_templates_keep_prelaid_party_a_rows_and_zip_attachments() {
+fn exact_layout_legacy_templates_keep_prelaid_party_a_rows_skip_duplicate_minutes_and_zip_others() {
     for (code, file_name) in [
         ("TPL-YTCS-DEFAULT", "template_YTCS.docx"),
         ("TPL-HSSK-DEFAULT", "template_HSSK.docx"),
@@ -137,10 +137,33 @@ fn exact_layout_legacy_templates_keep_prelaid_party_a_rows_and_zip_attachments()
             .expect("render without injected rows");
         let expected_document = document_xml(&expected);
 
+        // Biên bản nghiệm thu riêng của nhóm trùng với phần mẫu cũ đã có: bỏ, không ra ZIP.
+        let duplicate = generate_docx_with(&mut ctx, 1, &[2], AttachmentOutput::Merged)
+            .expect("generate exact-layout contract");
+        assert_eq!(duplicate.attachments_count, 0, "{code}");
+        assert_eq!(duplicate.skipped_attachments, 1, "{code}");
+        assert!(duplicate.bundle_path.is_none(), "{code}");
+
+        // Văn bản loại "Khác" không có trong mẫu cũ nên vẫn sinh kèm trong ZIP.
+        // Ghi xuống DB vì mỗi lần sinh đều nạp lại store từ DB.
+        let store = ctx.store_mut();
+        store
+            .conn
+            .execute(
+                "UPDATE contract_templates SET code = ?1, file_path = ?2 WHERE id = 1",
+                rusqlite::params![code, template_path.to_string_lossy()],
+            )
+            .expect("persist legacy template");
+        store
+            .conn
+            .execute("UPDATE contract_templates SET contract_type = 'Khác' WHERE id = 2", [])
+            .expect("persist attachment type");
+        store.reload().expect("reload");
         let result = generate_docx_with(&mut ctx, 1, &[2], AttachmentOutput::Merged)
             .expect("generate exact-layout contract");
 
         assert_eq!(result.attachments_count, 1, "{code}");
+        assert_eq!(result.skipped_attachments, 0, "{code}");
         let bundle_path = result.bundle_path.expect("attachments remain in a ZIP");
         assert!(bundle_path.is_file(), "{code}");
         let generated = std::fs::read(&result.file_path).expect("read contract");

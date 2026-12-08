@@ -61,6 +61,19 @@
    "email",
    "fingerprint"
   ],
+  "quotations": [
+   "id",
+   "customer_id",
+   "contract_id",
+   "kind",
+   "title",
+   "customer_name",
+   "total_amount",
+   "quotation_date",
+   "file_path",
+   "file_name",
+   "created_at"
+  ],
   "app_settings": [
    "key",
    "value"

@@ -1,7 +1,7 @@
 import { CheckBox, LineEdit, ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { SearchableCombo } from "../components/searchable_combo.slint";
-import { Card, CfButton, StatusBadge, EmptyState } from "../components/common.slint";
+import { Card, CfButton, StatusBadge, EmptyState, BackLink } from "../components/common.slint";
 import { CustomerRowData } from "../types.slint";
 import { CustomerHub } from "../globals.slint";
 
@@ -181,9 +181,9 @@ export component CustomersScreen inherits VerticalLayout {
             clicked => { root.delete-selected(); }
         }
         Rectangle { horizontal-stretch: 1; }
-        CfButton { text: "‹ Trước"; enabled: root.has-prev; clicked => { root.prev-page(); } }
+        BackLink { text: "Quay lại"; enabled: root.has-prev; clicked => { root.prev-page(); } }
         Text { text: root.page-text; color: Theme.text; vertical-alignment: center; }
-        CfButton { text: "Sau ›"; enabled: root.has-next; clicked => { root.next-page(); } }
+        CfButton { icon: "chevron-right"; icon-trailing: true; text: "Sau"; enabled: root.has-next; clicked => { root.next-page(); } }
     }
 
     Rectangle { vertical-stretch: 1; }

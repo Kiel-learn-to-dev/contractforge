@@ -1,3 +1,4 @@
+import { Icon } from "icon.slint";
 import { Button, Date, LineEdit } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { SearchHub } from "../globals.slint";
@@ -75,7 +76,7 @@ export component DateInput inherits HorizontalLayout {
                     width: 28px;
                     background: prev-touch.has-hover ? Theme.surface-2 : transparent;
                     border-radius: Theme.radius-sm;
-                    Text { text: "‹"; font-size: 16px; color: Theme.text; }
+                    Icon { name: "chevron-left"; size: 16px; color: Theme.text; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; }
                     prev-touch := TouchArea {
                         clicked => {
                             if (root.view-month == 1) {
@@ -100,7 +101,7 @@ export component DateInput inherits HorizontalLayout {
                     width: 28px;
                     background: next-touch.has-hover ? Theme.surface-2 : transparent;
                     border-radius: Theme.radius-sm;
-                    Text { text: "›"; font-size: 16px; color: Theme.text; }
+                    Icon { name: "chevron-right"; size: 16px; color: Theme.text; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; }
                     next-touch := TouchArea {
                         clicked => {
                             if (root.view-month == 12) {

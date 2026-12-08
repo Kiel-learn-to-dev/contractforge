@@ -1,6 +1,6 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
-import { Card, CfButton, EmptyState, StatusBadge } from "../components/common.slint";
+import { Card, CfButton, EmptyState, StatusBadge, BackLink } from "../components/common.slint";
 import { ProductImportRowData } from "../types.slint";
 
 export component ProductsImportScreen inherits VerticalLayout {
@@ -14,7 +14,7 @@ export component ProductsImportScreen inherits VerticalLayout {
     HorizontalLayout {
         height: 36px;
         spacing: Theme.gap;
-        CfButton { text: "‹ Quay lại"; enabled: !root.busy; clicked => { root.close(); } }
+        BackLink { text: "Sản phẩm"; enabled: !root.busy; clicked => { root.close(); } }
         Text { text: "Nhập / Xuất danh mục sản phẩm"; color: Theme.text; font-size: Theme.font-title; font-weight: 700; vertical-alignment: center; }
         Rectangle { horizontal-stretch: 1; }
         CfButton { text: "Tải file mẫu"; variant: "outline-primary"; enabled: !root.busy; clicked => { root.download-template(); } }

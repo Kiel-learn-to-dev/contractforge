@@ -1,3 +1,4 @@
+import { Icon } from "../components/icon.slint";
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { AccentCard, Card, CfButton } from "../components/common.slint";
@@ -57,7 +58,7 @@ component ActionPill inherits Rectangle {
     in property <DashboardAction> action;
     callback clicked();
     height: 28px;
-    width: pill-text.preferred-width + 26px;
+    width: pill-text.preferred-width + 44px;
     border-radius: Theme.radius-sm;
     background: action.level == "high" ? Theme.danger-bg
         : (action.level == "medium" ? Theme.warning-bg : Theme.info-bg);
@@ -66,8 +67,19 @@ component ActionPill inherits Rectangle {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
     }
+    Icon {
+        name: "chevron-right";
+        size: 14px;
+        stroke: 2px;
+        x: parent.width - self.width - 10px;
+        y: (parent.height - self.height) / 2;
+        color: action.level == "high" ? Theme.danger-fg
+            : (action.level == "medium" ? Theme.warning-fg : Theme.info-fg);
+    }
     pill-text := Text {
-        text: action.message + "  ›";
+        x: 12px;
+        width: self.preferred-width;
+        text: action.message;
         color: action.level == "high" ? Theme.danger-fg
             : (action.level == "medium" ? Theme.warning-fg : Theme.info-fg);
         font-size: Theme.font-small;
@@ -125,11 +137,16 @@ export component DashboardScreen inherits ScrollView {
                 }
             }
         }
-        if root.actions.length == 0 : Text {
-            text: "✓ Không có việc tồn đọng — mọi hợp đồng đang trong tầm kiểm soát.";
+        if root.actions.length == 0 : HorizontalLayout {
+          spacing: 6px;
+          alignment: start;
+          Icon { name: "check"; size: 15px; stroke: 2px; color: Theme.success-fg; y: (parent.height - self.height) / 2; }
+          Text {
+            text: "Không có việc tồn đọng — mọi hợp đồng đang trong tầm kiểm soát.";
             color: Theme.success-fg;
             font-size: Theme.font-small;
             font-weight: 500;
+        }
         }
 
         // ── Hàng 1: 6 thẻ số liệu màu giống hệt Python dashboard/index.html ─
@@ -204,7 +221,9 @@ export component DashboardScreen inherits ScrollView {
                         HorizontalLayout {
                             padding-left: 4px; padding-right: 4px; spacing: 8px;
                             Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.success-fg; y: (parent.height - self.height) / 2; }
-                            Text { horizontal-stretch: 1; text: "Đã thanh toán ›"; color: Theme.text-2; font-size: Theme.font-small; vertical-alignment: center; }
+                            Text { text: "Đã thanh toán"; color: Theme.text-2; font-size: Theme.font-small; vertical-alignment: center; }
+                            Icon { name: "chevron-right"; size: 13px; color: Theme.text-muted; y: (parent.height - self.height) / 2; }
+                            Rectangle { horizontal-stretch: 1; }
                             Text { text: DashboardHub.value-paid-text; color: Theme.success-fg; font-size: Theme.font-small; font-weight: 600; vertical-alignment: center; }
                         }
                     }
@@ -216,7 +235,9 @@ export component DashboardScreen inherits ScrollView {
                         HorizontalLayout {
                             padding-left: 4px; padding-right: 4px; spacing: 8px;
                             Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.cyan-fg; y: (parent.height - self.height) / 2; }
-                            Text { horizontal-stretch: 1; text: "Đã xuất hóa đơn ›"; color: Theme.text-2; font-size: Theme.font-small; vertical-alignment: center; }
+                            Text { text: "Đã xuất hóa đơn"; color: Theme.text-2; font-size: Theme.font-small; vertical-alignment: center; }
+                            Icon { name: "chevron-right"; size: 13px; color: Theme.text-muted; y: (parent.height - self.height) / 2; }
+                            Rectangle { horizontal-stretch: 1; }
                             Text { text: DashboardHub.value-invoiced-text; color: Theme.cyan-fg; font-size: Theme.font-small; font-weight: 600; vertical-alignment: center; }
                         }
                     }
@@ -228,7 +249,9 @@ export component DashboardScreen inherits ScrollView {
                         HorizontalLayout {
                             padding-left: 4px; padding-right: 4px; spacing: 8px;
                             Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.warning-fg; y: (parent.height - self.height) / 2; }
-                            Text { horizontal-stretch: 1; text: "Chờ hóa đơn / ký ›"; color: Theme.text-2; font-size: Theme.font-small; vertical-alignment: center; }
+                            Text { text: "Chờ hóa đơn / ký"; color: Theme.text-2; font-size: Theme.font-small; vertical-alignment: center; }
+                            Icon { name: "chevron-right"; size: 13px; color: Theme.text-muted; y: (parent.height - self.height) / 2; }
+                            Rectangle { horizontal-stretch: 1; }
                             Text { text: DashboardHub.value-unpaid-text; color: Theme.warning-fg; font-size: Theme.font-small; font-weight: 600; vertical-alignment: center; }
                         }
                     }
@@ -293,9 +316,9 @@ export component DashboardScreen inherits ScrollView {
                     padding: 14px;
                     spacing: 6px;
                     HorizontalLayout {
-                        Text { text: "Sắp hết hạn ≤ 30 ngày (" + DashboardHub.expiring-30.length + ")"; font-size: Theme.font-body; font-weight: 600; color: Theme.danger-fg; vertical-alignment: center; }
+                        Text { text: "Sắp hết hạn trong 30 ngày (" + DashboardHub.expiring-30.length + ")"; font-size: Theme.font-body; font-weight: 600; color: Theme.danger-fg; vertical-alignment: center; }
                         Rectangle { horizontal-stretch: 1; }
-                        CfButton { text: "Xem tất cả ›"; variant: "outline-primary"; clicked => { DashboardHub.open-expiring(30); } }
+                        CfButton { icon: "chevron-right"; icon-trailing: true; text: "Xem tất cả"; variant: "outline-primary"; clicked => { DashboardHub.open-expiring(30); } }
                     }
                     Rectangle { height: 1px; background: Theme.border; }
                     if DashboardHub.expiring-30.length == 0 : Text {
@@ -345,7 +368,7 @@ export component DashboardScreen inherits ScrollView {
                     HorizontalLayout {
                         Text { text: "Sắp hết hạn 31–60 ngày (" + DashboardHub.expiring-31-60.length + ")"; font-size: Theme.font-body; font-weight: 600; color: Theme.warning-fg; vertical-alignment: center; }
                         Rectangle { horizontal-stretch: 1; }
-                        CfButton { text: "Xem tất cả ›"; variant: "outline-primary"; clicked => { DashboardHub.open-expiring(60); } }
+                        CfButton { icon: "chevron-right"; icon-trailing: true; text: "Xem tất cả"; variant: "outline-primary"; clicked => { DashboardHub.open-expiring(60); } }
                     }
                     Rectangle { height: 1px; background: Theme.border; }
                     if DashboardHub.expiring-31-60.length == 0 : Text {

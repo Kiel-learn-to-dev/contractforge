@@ -167,7 +167,7 @@ fn load_defaults(ctx: &Ctx, parent_id: i64, start_date: NaiveDate) -> Result<Loa
         .map(|p| p.name.clone())
         .unwrap_or_default();
     let parent_dates = format!(
-        "{} → {}",
+        "{} – {}",
         view::date_text(parent.start_date),
         view::date_text(parent.end_date)
     );

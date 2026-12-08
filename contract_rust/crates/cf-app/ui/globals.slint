@@ -1,6 +1,6 @@
 import { Date } from "std-widgets.slint";
 import {
-    BatchImportPreviewRow, ContractEvidenceSlot, ContractItemViewRow, ContractPriceLineRow,
+    QuotationRowData, BatchImportPreviewRow, ContractEvidenceSlot, ContractItemViewRow, ContractPriceLineRow,
     CustomerContractRowData, CustomerDetailDocSlot, CustomerDetailProfile,
     CustomerDocRowData, CustomerFormData, CustomerImportRowData,
     CustomerTrashRowData, CustomerUnitRowData, DossierContractRowData,
@@ -59,6 +59,8 @@ export global CustomerHub {
     in-out property <[CustomerUnitRowData]> detail-billing-units;
     in-out property <[CustomerDocRowData]> detail-docs;
     in-out property <[CustomerContractRowData]> detail-contracts;
+    in-out property <[QuotationRowData]> detail-quotations;
+    callback quotation-open(string);
     in-out property <string> detail-other-doc-label;
 
     callback open-detail(int);
@@ -180,6 +182,9 @@ export global ContractHub {
     in-out property <string> detail-product-group;
     in-out property <string> detail-pricing-model;
     in-out property <[ContractItemViewRow]> detail-items;
+    in-out property <[QuotationRowData]> detail-quotations;
+    callback quotation-open(string);
+    callback quotation-link(int, bool);
     in-out property <string> detail-pre-vat;
     in-out property <string> detail-vat;
     in-out property <string> detail-total;
@@ -395,6 +400,7 @@ export global QuotationHub {
     callback manual-remove-item(int);
     callback manual-update-item(int, string, string, string, string, string, string);
     callback manual-download-blank(int);
+    callback manual-open-layouts();
     callback manual-generate(int);
 
     // Tab 3: Yêu cầu báo giá

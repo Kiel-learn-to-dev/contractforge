@@ -17,7 +17,9 @@ use cf_services::{
             generate_catalog_quotation, list_quotation_products, list_quotation_templates,
             resolve_quotation_selection,
         },
+        history::{self, NewQuotation},
         issuers::{IssuerInput, list_issuers, save_issuer},
+        layouts,
         manual::{LAYOUTS, build_document, build_lines, render_document},
         request::{
             RequestContextInput, build_request_context, build_request_lists,
@@ -109,6 +111,7 @@ struct LoadedData {
     issuers: Vec<IssuerSnapshot>,
     request_templates: Vec<(i64, String)>,
     today: String,
+    layout_dir: std::path::PathBuf,
 }
 
 struct State {
@@ -127,6 +130,9 @@ struct State {
     request_addons: Vec<(i64, String)>,
     request_checked_addons: BTreeSet<i64>,
     manual_items: Vec<ItemDraft>,
+    /// Khách hàng đã chọn để điền bên nhận ở tab tự nhập (id, tên pháp lý).
+    manual_customer: Option<(i64, String)>,
+    layout_dir: std::path::PathBuf,
 }
 
 thread_local! {
@@ -151,6 +157,8 @@ pub fn install(ui: &MainWindow, worker: &Worker<Ctx>, feedback: &Rc<Feedback>) {
             request_addons: Vec::new(),
             request_checked_addons: BTreeSet::new(),
             manual_items: vec![ItemDraft::default()],
+            manual_customer: None,
+            layout_dir: std::path::PathBuf::new(),
         });
     });
 
@@ -264,6 +272,7 @@ pub fn install(ui: &MainWindow, worker: &Worker<Ctx>, feedback: &Rc<Feedback>) {
         update_manual_totals();
     });
     hub.on_manual_download_blank(download_blank_layout);
+    hub.on_manual_open_layouts(open_layout_folder);
     hub.on_manual_generate(generate_manual);
 
     hub.on_request_product_changed(on_request_product_changed);
@@ -415,7 +424,12 @@ pub fn reload() {
                 .map(|t| (t.id, format!("{} ({})", t.name, t.code)))
                 .collect::<Vec<_>>();
 
+            // Cài sẵn mẫu báo giá tự nhập vào thư mục dữ liệu để người dùng sửa; lỗi ghi file
+            // không chặn việc mở màn hình, khi đó vẫn dùng bản mặc định đi kèm.
+            let layout_dir = layouts::layouts_dir(ctx.paths());
+            let _ = layouts::ensure_layout_files(&layout_dir);
             LoadedData {
+                layout_dir,
                 customers,
                 products,
                 all_addons,
@@ -462,6 +476,7 @@ pub fn reload() {
             STATE.with(|cell| {
                 if let Some(s) = cell.borrow_mut().as_mut() {
                     s.today = loaded.today.clone();
+                    s.layout_dir = loaded.layout_dir;
                     s.customers = loaded.customers;
                     s.products = loaded.products;
                     s.all_addons = loaded.all_addons;
@@ -816,6 +831,13 @@ fn catalog_generate(cust_idx: i32, prod_idx: i32, tmpl_idx: i32, date_raw: &str,
         }
     };
 
+    let customer_name = STATE.with(|cell| {
+        cell.borrow()
+            .as_ref()
+            .and_then(|s| s.customers.iter().find(|c| c.id == cid))
+            .map(|c| c.legal_name.clone())
+            .unwrap_or_default()
+    });
     worker.run(
         move |ctx| {
             let items = if addons.is_empty() {
@@ -825,8 +847,20 @@ fn catalog_generate(cust_idx: i32, prod_idx: i32, tmpl_idx: i32, date_raw: &str,
             };
             generate_catalog_quotation(ctx, cid, pid, tid, quote_date, months, &items)
         },
-        |res| match res {
-            Ok(doc) => save_docx(&doc.file_name, &doc.bytes),
+        move |res| match res {
+            Ok(doc) => save_docx(
+                &doc.file_name,
+                &doc.bytes,
+                NewQuotation {
+                    customer_id: Some(cid),
+                    customer_name,
+                    kind: history::KIND_CATALOG.into(),
+                    title: doc.product_name.clone(),
+                    total_amount: doc.total,
+                    quotation_date: Some(quote_date),
+                    ..NewQuotation::default()
+                },
+            ),
             Err(error) => toast_from_worker(ToastKind::Danger, error.user_message().to_owned()),
         },
     );
@@ -867,6 +901,11 @@ fn fill_manual_customer(idx: i32) {
     let Some(cust) = cust else {
         return;
     };
+    STATE.with(|cell| {
+        if let Some(s) = cell.borrow_mut().as_mut() {
+            s.manual_customer = Some((cust.id, cust.legal_name.clone()));
+        }
+    });
     with_hub(|hub| {
         hub.set_recipient_name(cust.legal_name.into());
         hub.set_recipient_address(cust.address.into());
@@ -1002,6 +1041,41 @@ fn update_manual_totals() {
     with_hub(|hub| hub.set_manual_totals_text(msg.into()));
 }
 
+/// Mẫu đang dùng của bố cục: file trong thư mục dữ liệu (người dùng có thể đã sửa) hoặc bản mặc định.
+fn current_layout_bytes(filename: &str) -> Result<Vec<u8>, ServiceError> {
+    let dir = STATE
+        .with(|c| c.borrow().as_ref().map(|s| s.layout_dir.clone()))
+        .unwrap_or_default();
+    layouts::layout_template_bytes(&dir, filename)
+}
+
+fn open_layout_folder() {
+    let Some((feedback, dir)) = STATE.with(|c| {
+        c.borrow()
+            .as_ref()
+            .map(|s| (Rc::clone(&s.feedback), s.layout_dir.clone()))
+    }) else {
+        return;
+    };
+    if dir.as_os_str().is_empty() {
+        feedback.toast(
+            ToastKind::Danger,
+            "Chưa tải xong dữ liệu, thử lại sau giây lát.",
+        );
+        return;
+    }
+    if let Err(error) = layouts::ensure_layout_files(&dir) {
+        feedback.toast(ToastKind::Danger, &error.user_message());
+        return;
+    }
+    if let Err(error) = files::open_path(&dir) {
+        feedback.toast(
+            ToastKind::Danger,
+            &format!("Không mở được thư mục: {error}"),
+        );
+    }
+}
+
 fn download_blank_layout(layout_idx: i32) {
     let Some(feedback) = STATE.with(|c| c.borrow().as_ref().map(|s| Rc::clone(&s.feedback))) else {
         return;
@@ -1011,9 +1085,12 @@ fn download_blank_layout(layout_idx: i32) {
         .filter(|i| *i < BLANK_LAYOUT_BYTES.len())
         .unwrap_or(0);
     let (key, filename) = BLANK_LAYOUT_BYTES[idx];
-    let Some(bytes) = cf_services::assets::default_template_bytes(filename) else {
-        feedback.toast(ToastKind::Danger, "Không tìm thấy mẫu báo giá mặc định.");
-        return;
+    let bytes = match current_layout_bytes(filename) {
+        Ok(bytes) => bytes,
+        Err(error) => {
+            feedback.toast(ToastKind::Danger, &error.user_message());
+            return;
+        }
     };
     let Some(path) = files::save_as(&format!("Mau_BaoGia_{key}.docx"), ("Word", &["docx"])) else {
         return;
@@ -1036,9 +1113,12 @@ fn generate_manual(layout_idx: i32) {
         .filter(|i| *i < BLANK_LAYOUT_BYTES.len())
         .unwrap_or(0);
     let (layout_key, filename) = BLANK_LAYOUT_BYTES[idx];
-    let Some(template_bytes) = cf_services::assets::default_template_bytes(filename) else {
-        feedback.toast(ToastKind::Danger, "Không tìm thấy mẫu báo giá mặc định.");
-        return;
+    let template_bytes = match current_layout_bytes(filename) {
+        Ok(bytes) => bytes,
+        Err(error) => {
+            feedback.toast(ToastKind::Danger, &error.user_message());
+            return;
+        }
     };
     let items = STATE.with(|c| {
         c.borrow()
@@ -1113,7 +1193,34 @@ fn generate_manual(layout_idx: i32) {
             return;
         }
     };
-    save_docx(&doc.file_name, &bytes);
+    let recipient = values.get("recipient_name").cloned().unwrap_or_default();
+    let customer_id = STATE.with(|cell| {
+        cell.borrow()
+            .as_ref()
+            .and_then(|s| s.manual_customer.clone())
+            .filter(|(_, name)| name.trim() == recipient.trim())
+            .map(|(id, _)| id)
+    });
+    let title = values
+        .get("subject")
+        .map(|v| v.trim().to_owned())
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| "Báo giá tự nhập".to_owned());
+    let meta = NewQuotation {
+        customer_id,
+        customer_name: recipient,
+        kind: history::KIND_MANUAL.into(),
+        title,
+        total_amount: doc
+            .context
+            .get("TOTAL_AMOUNT")
+            .and_then(|text| history::parse_vnd(text)),
+        quotation_date: values
+            .get("quote_date")
+            .and_then(|raw| parse_date_input(Some(raw)).ok().flatten()),
+        ..NewQuotation::default()
+    };
+    save_docx(&doc.file_name, &bytes, meta);
 }
 
 /// Tiêu đề trống thì lấy tên hạng mục đầu; nơi lập trống thì lấy phần cuối của địa chỉ đơn vị.
@@ -1246,10 +1353,11 @@ fn generate_request(
     };
     let addressee = addressee.to_owned();
     let subject = subject.to_owned();
+    let subject_title = subject.clone();
     let note = note.to_owned();
 
     worker.run(
-        move |ctx| -> Result<(String, Vec<u8>), ServiceError> {
+        move |ctx| -> Result<(String, Vec<u8>, String), ServiceError> {
             let store = ctx.store();
             let customer = store
                 .customers
@@ -1288,17 +1396,37 @@ fn generate_request(
             let lists = build_request_lists(&items, &features);
             let bytes = render_request_docx(ctx.paths(), &template, &context, &lists)?;
             let file_name = request_filename(&customer, request_date);
-            Ok((file_name, bytes))
+            Ok((file_name, bytes, customer.legal_name.clone()))
         },
-        |res| match res {
-            Ok((name, bytes)) => save_docx(&name, &bytes),
+        move |res| match res {
+            Ok((name, bytes, customer_name)) => save_docx(
+                &name,
+                &bytes,
+                NewQuotation {
+                    customer_id: Some(cid),
+                    customer_name,
+                    kind: history::KIND_REQUEST.into(),
+                    title: if subject_title.trim().is_empty() {
+                        "Yêu cầu báo giá".to_owned()
+                    } else {
+                        subject_title
+                    },
+                    quotation_date: Some(request_date),
+                    ..NewQuotation::default()
+                },
+            ),
             Err(error) => toast_from_worker(ToastKind::Danger, error.user_message().to_owned()),
         },
     );
 }
 
-fn save_docx(default_name: &str, bytes: &[u8]) {
-    let Some(feedback) = STATE.with(|c| c.borrow().as_ref().map(|s| Rc::clone(&s.feedback))) else {
+/// Hỏi chỗ lưu, ghi file, rồi ghi một dòng lịch sử báo giá (khách hàng, ngày, file).
+fn save_docx(default_name: &str, bytes: &[u8], mut meta: NewQuotation) {
+    let Some((feedback, worker)) = STATE.with(|c| {
+        c.borrow()
+            .as_ref()
+            .map(|s| (Rc::clone(&s.feedback), s.worker.clone()))
+    }) else {
         return;
     };
     let Some(path) = files::save_as(default_name, ("Word", &["docx"])) else {
@@ -1308,6 +1436,24 @@ fn save_docx(default_name: &str, bytes: &[u8]) {
         Ok(()) => {
             let _ = files::open_path(&path);
             feedback.toast(ToastKind::Success, &format!("Đã lưu {}", path.display()));
+            meta.file_path = path.to_string_lossy().into_owned();
+            meta.file_name = path
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            worker.run(
+                move |ctx| history::record(ctx, meta).map_err(|error| error.user_message()),
+                |result| match result {
+                    Ok(_) => crate::ui_helpers::post_to_ui(|| {
+                        super::customer_detail::reload();
+                        super::contract_detail::reload();
+                    }),
+                    Err(message) => toast_from_worker(
+                        ToastKind::Warning,
+                        format!("Đã lưu file nhưng không ghi được lịch sử báo giá: {message}"),
+                    ),
+                },
+            );
         }
         Err(error) => feedback.toast(ToastKind::Danger, &format!("Không lưu được file: {error}")),
     }

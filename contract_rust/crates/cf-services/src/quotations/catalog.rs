@@ -31,6 +31,10 @@ pub struct QuotationSelection {
 pub struct GeneratedQuotation {
     pub file_name: String,
     pub bytes: Vec<u8>,
+    /// Tên gói chính, dùng làm tiêu đề trong lịch sử báo giá.
+    pub product_name: String,
+    /// Tổng tiền đã gồm VAT nếu đọc được từ dữ liệu điền mẫu.
+    pub total: Option<rust_decimal::Decimal>,
 }
 
 pub fn list_quotation_products(store: &Store) -> Vec<Product> {
@@ -119,6 +123,10 @@ pub fn generate_catalog_quotation(
             .collect::<Vec<Vec<Feature>>>();
         lists = Some(render_context::lists_from_lines(&lines, &feature_lists));
     }
+    let total = values
+        .get("TOTAL_AMOUNT")
+        .and_then(|text| super::history::parse_vnd(text));
+    let product_name = selection.product.name.clone();
     values = render_context::apply_template_mapping(
         &values,
         &render_context::TemplateMapping(selection.template.field_mapping.clone()),
@@ -155,7 +163,12 @@ pub fn generate_catalog_quotation(
         slug,
         quote_date.format("%Y%m%d")
     );
-    Ok(GeneratedQuotation { file_name, bytes })
+    Ok(GeneratedQuotation {
+        file_name,
+        bytes,
+        product_name,
+        total,
+    })
 }
 
 pub fn list_quotation_templates(store: &Store) -> Vec<ContractTemplate> {

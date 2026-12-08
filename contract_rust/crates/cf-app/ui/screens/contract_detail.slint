@@ -1,8 +1,9 @@
 import { CheckBox, LineEdit, ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { DateInput } from "../components/date_input.slint";
-import { Card, CfButton, StatusBadge } from "../components/common.slint";
+import { Card, CfButton, StatusBadge, BackLink } from "../components/common.slint";
 import { ContractHub } from "../globals.slint";
+import { QuotationListCard } from "../components/quotation_list.slint";
 
 // S15 — chi tiết hợp đồng (bố cục 2 cột giống Python contracts/detail.html).
 export component ContractDetailScreen inherits ScrollView {
@@ -30,7 +31,7 @@ export component ContractDetailScreen inherits ScrollView {
         HorizontalLayout {
             height: 36px;
             spacing: Theme.gap;
-            CfButton { text: "‹ Quay lại danh sách"; clicked => { root.back(); } }
+            BackLink { text: "Danh sách hợp đồng"; clicked => { root.back(); } }
             Rectangle { horizontal-stretch: 1; }
             if ContractHub.can-add-addendum : CfButton { text: "Tạo phụ lục"; variant: "outline-primary"; clicked => { ContractHub.open-addendum(); } }
             if ContractHub.can-renew : CfButton { text: "Gia hạn"; variant: "outline-primary"; clicked => { ContractHub.open-renewal(); } }
@@ -207,7 +208,8 @@ export component ContractDetailScreen inherits ScrollView {
                         if root.target-names.length > 0 : HorizontalLayout {
                             spacing: Theme.gap;
                             for target[index] in root.target-names : CfButton {
-                                text: "→ " + target;
+                                icon: "arrow-right";
+                                text: target;
                                 variant: "outline-primary";
                                 clicked => { root.target-chosen(index); }
                             }
@@ -238,6 +240,16 @@ export component ContractDetailScreen inherits ScrollView {
                             }
                         }
                     }
+                }
+
+                // Báo giá: đã gán vào HĐ này + báo giá chưa gán của cùng khách hàng
+                QuotationListCard {
+                    heading: "BÁO GIÁ CỦA KHÁCH HÀNG";
+                    rows: ContractHub.detail-quotations;
+                    can-link: true;
+                    empty-text: "Khách hàng chưa có báo giá nào chưa gán. Báo giá sinh ở màn Báo giá sẽ hiện ở đây để gán vào hợp đồng.";
+                    open-file(path) => { ContractHub.quotation-open(path); }
+                    toggle-link(id, link) => { ContractHub.quotation-link(id, link); }
                 }
 
                 // Văn bản kèm theo

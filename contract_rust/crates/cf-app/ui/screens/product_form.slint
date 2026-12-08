@@ -1,7 +1,7 @@
 import { LineEdit, ScrollView, TextEdit } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { SearchableCombo } from "../components/searchable_combo.slint";
-import { Card, CfButton } from "../components/common.slint";
+import { Card, CfButton, BackLink } from "../components/common.slint";
 import { ProductFormData } from "../types.slint";
 
 export component ProductFormScreen inherits VerticalLayout {
@@ -21,7 +21,7 @@ export component ProductFormScreen inherits VerticalLayout {
     HorizontalLayout {
         height: 36px;
         spacing: 8px;
-        CfButton { text: "‹ Quay lại"; clicked => { root.cancel(); } }
+        BackLink { text: "Quay lại"; clicked => { root.cancel(); } }
         Text { text: "Thông tin sản phẩm / gói dịch vụ"; color: Theme.text; font-size: Theme.font-title; font-weight: 700; vertical-alignment: center; }
         Rectangle { horizontal-stretch: 1; }
         CfButton { text: "Hủy"; clicked => { root.cancel(); } }

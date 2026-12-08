@@ -2,7 +2,7 @@ import { CheckBox, LineEdit, ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { DateInput } from "../components/date_input.slint";
 import { SearchableCombo } from "../components/searchable_combo.slint";
-import { Card, CfButton } from "../components/common.slint";
+import { Card, CfButton, BackLink } from "../components/common.slint";
 import { ContractHub, IdLabel } from "../globals.slint";
 
 // S16 — Phụ lục bổ sung gói giữa kỳ.
@@ -31,7 +31,7 @@ export component AddendumFormScreen inherits ScrollView {
         HorizontalLayout {
             height: 36px;
             spacing: Theme.gap;
-            CfButton { text: "‹ Quay lại hợp đồng"; clicked => { root.back(); } }
+            BackLink { text: "Hợp đồng"; clicked => { root.back(); } }
             Text { text: "Tạo phụ lục bổ sung — " + root.parent-title; font-size: Theme.font-title; font-weight: 700; color: Theme.text; vertical-alignment: center; }
         }
 

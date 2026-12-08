@@ -1,7 +1,7 @@
 import { LineEdit, ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { SearchableCombo } from "../components/searchable_combo.slint";
-import { Card, CfButton, EmptyState } from "../components/common.slint";
+import { Card, CfButton, EmptyState, BackLink } from "../components/common.slint";
 import { TemplateMappingRowData } from "../types.slint";
 
 export component TemplateDetailScreen inherits VerticalLayout {
@@ -24,7 +24,7 @@ export component TemplateDetailScreen inherits VerticalLayout {
     HorizontalLayout {
         height: 36px;
         spacing: 8px;
-        CfButton { text: "‹ Quay lại"; clicked => { root.back(); } }
+        BackLink { text: "Mẫu hợp đồng"; clicked => { root.back(); } }
         Text { text: root.code + " — " + root.name; color: Theme.text; font-size: Theme.font-title; font-weight: 700; vertical-alignment: center; overflow: elide; }
         Rectangle { horizontal-stretch: 1; }
         CfButton { text: "Tải file"; variant: "outline-primary"; clicked => { root.download(); } }

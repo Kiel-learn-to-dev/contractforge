@@ -1,8 +1,9 @@
+import { Icon } from "../components/icon.slint";
 import { CheckBox, LineEdit, ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { DateInput } from "../components/date_input.slint";
 import { SearchableCombo } from "../components/searchable_combo.slint";
-import { Card, CfButton, EmptyState, StatusBadge } from "../components/common.slint";
+import { Card, CfButton, EmptyState, StatusBadge, BackLink } from "../components/common.slint";
 import { ContractHub } from "../globals.slint";
 
 // Một dòng hợp đồng đã định dạng sẵn (Rust điền).
@@ -87,8 +88,8 @@ export component ContractsListScreen inherits VerticalLayout {
         }
         CfButton {
             text: ContractHub.list-cnt-expiring > 0
-                ? "Sắp hết hạn ≤60 ngày (" + ContractHub.list-cnt-expiring + ")"
-                : "Sắp hết hạn ≤60 ngày";
+                ? "Sắp hết hạn trong 60 ngày (" + ContractHub.list-cnt-expiring + ")"
+                : "Sắp hết hạn trong 60 ngày";
             variant: root.alert-index == 2 ? "danger" : "outline-secondary";
             clicked => { root.alert-expiring(); }
         }
@@ -219,12 +220,12 @@ export component ContractsListScreen inherits VerticalLayout {
                             checked: ContractHub.list-all-selected;
                             toggled => { ContractHub.list-toggle-all(); }
                         }
-                        Rectangle { width: 120px; TouchArea { mouse-cursor: pointer; clicked => { root.sort-changed("contract_number"); } } Text { text: "SỐ HỢP ĐỒNG ↕"; font-size: Theme.font-xs; font-weight: 700; color: Theme.text-muted; vertical-alignment: center; } }
-                        Rectangle { horizontal-stretch: 1; TouchArea { mouse-cursor: pointer; clicked => { root.sort-changed("customer_name"); } } Text { text: "KHÁCH HÀNG ↕"; font-size: Theme.font-xs; font-weight: 700; color: Theme.text-muted; vertical-alignment: center; } }
-                        Rectangle { width: 95px; TouchArea { mouse-cursor: pointer; clicked => { root.sort-changed("sign_date"); } } Text { text: "NGÀY KÝ ↕"; font-size: Theme.font-xs; font-weight: 700; color: Theme.text-muted; vertical-alignment: center; } }
-                        Rectangle { width: 95px; TouchArea { mouse-cursor: pointer; clicked => { root.sort-changed("end_date"); } } Text { text: "HẾT HẠN ↕"; font-size: Theme.font-xs; font-weight: 700; color: Theme.text-muted; vertical-alignment: center; } }
-                        Rectangle { width: 120px; TouchArea { mouse-cursor: pointer; clicked => { root.sort-changed("total_amount"); } } Text { text: "GIÁ TRỊ ↕"; font-size: Theme.font-xs; font-weight: 700; color: Theme.text-muted; horizontal-alignment: right; vertical-alignment: center; } }
-                        Rectangle { width: 140px; TouchArea { mouse-cursor: pointer; clicked => { root.sort-changed("status"); } } Text { text: "TRẠNG THÁI ↕"; font-size: Theme.font-xs; font-weight: 700; color: Theme.text-muted; vertical-alignment: center; } }
+                        Rectangle { width: 120px; TouchArea { mouse-cursor: pointer; clicked => { root.sort-changed("contract_number"); } } HorizontalLayout { spacing: 3px; alignment: start; Text { text: "SỐ HỢP ĐỒNG"; font-size: Theme.font-xs; font-weight: 700; color: Theme.text-muted; vertical-alignment: center; } Icon { name: "sort"; size: 12px; color: Theme.text-muted; y: (parent.height - self.height) / 2; } } }
+                        Rectangle { horizontal-stretch: 1; TouchArea { mouse-cursor: pointer; clicked => { root.sort-changed("customer_name"); } } HorizontalLayout { spacing: 3px; alignment: start; Text { text: "KHÁCH HÀNG"; font-size: Theme.font-xs; font-weight: 700; color: Theme.text-muted; vertical-alignment: center; } Icon { name: "sort"; size: 12px; color: Theme.text-muted; y: (parent.height - self.height) / 2; } } }
+                        Rectangle { width: 95px; TouchArea { mouse-cursor: pointer; clicked => { root.sort-changed("sign_date"); } } HorizontalLayout { spacing: 3px; alignment: start; Text { text: "NGÀY KÝ"; font-size: Theme.font-xs; font-weight: 700; color: Theme.text-muted; vertical-alignment: center; } Icon { name: "sort"; size: 12px; color: Theme.text-muted; y: (parent.height - self.height) / 2; } } }
+                        Rectangle { width: 95px; TouchArea { mouse-cursor: pointer; clicked => { root.sort-changed("end_date"); } } HorizontalLayout { spacing: 3px; alignment: start; Text { text: "HẾT HẠN"; font-size: Theme.font-xs; font-weight: 700; color: Theme.text-muted; vertical-alignment: center; } Icon { name: "sort"; size: 12px; color: Theme.text-muted; y: (parent.height - self.height) / 2; } } }
+                        Rectangle { width: 120px; TouchArea { mouse-cursor: pointer; clicked => { root.sort-changed("total_amount"); } } HorizontalLayout { spacing: 3px; alignment: end; Text { text: "GIÁ TRỊ"; font-size: Theme.font-xs; font-weight: 700; color: Theme.text-muted; vertical-alignment: center; } Icon { name: "sort"; size: 12px; color: Theme.text-muted; y: (parent.height - self.height) / 2; } } }
+                        Rectangle { width: 140px; TouchArea { mouse-cursor: pointer; clicked => { root.sort-changed("status"); } } HorizontalLayout { spacing: 3px; alignment: start; Text { text: "TRẠNG THÁI"; font-size: Theme.font-xs; font-weight: 700; color: Theme.text-muted; vertical-alignment: center; } Icon { name: "sort"; size: 12px; color: Theme.text-muted; y: (parent.height - self.height) / 2; } } }
                         Text { width: 155px; text: "CẢNH BÁO"; color: Theme.text-muted; font-size: Theme.font-xs; font-weight: 700; vertical-alignment: center; }
                     }
                 }
@@ -288,9 +289,9 @@ export component ContractsListScreen inherits VerticalLayout {
             clicked => { root.bulk-delete(); }
         }
         Rectangle { horizontal-stretch: 1; }
-        CfButton { text: "‹ Trước"; enabled: root.has-prev; clicked => { root.prev-page(); } }
+        BackLink { text: "Quay lại"; enabled: root.has-prev; clicked => { root.prev-page(); } }
         Text { text: root.page-text; color: Theme.text; vertical-alignment: center; }
-        CfButton { text: "Sau ›"; enabled: root.has-next; clicked => { root.next-page(); } }
+        CfButton { icon: "chevron-right"; icon-trailing: true; text: "Sau"; enabled: root.has-next; clicked => { root.next-page(); } }
     }
 
     Rectangle { vertical-stretch: 1; }

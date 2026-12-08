@@ -2,7 +2,7 @@ import { CheckBox, LineEdit, ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { DateInput } from "../components/date_input.slint";
 import { SearchableCombo } from "../components/searchable_combo.slint";
-import { Card, CfButton } from "../components/common.slint";
+import { Card, CfButton, BackLink } from "../components/common.slint";
 import { ContractHub, IdLabel } from "../globals.slint";
 
 // S17 — Gia hạn hợp đồng (Phụ lục gia hạn hoặc Hợp đồng mới).
@@ -32,7 +32,7 @@ export component RenewalFormScreen inherits ScrollView {
         HorizontalLayout {
             height: 36px;
             spacing: Theme.gap;
-            CfButton { text: "‹ Quay lại hợp đồng"; clicked => { root.back(); } }
+            BackLink { text: "Hợp đồng"; clicked => { root.back(); } }
             Text { text: "Gia hạn — " + root.parent-title; font-size: Theme.font-title; font-weight: 700; color: Theme.text; vertical-alignment: center; }
         }
 

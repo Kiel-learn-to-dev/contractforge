@@ -186,3 +186,44 @@ fn action_items_cover_all_five_cases_and_expiring_page_clamps_and_exports_csv() 
         csv.contains("Số hợp đồng,Khách hàng,Ngày hết hạn,Còn lại (ngày),Trạng thái,Giá trị (VNĐ)")
     );
 }
+
+#[test]
+fn product_breakdown_merges_replaced_products_into_one_family_slice() {
+    let (_dir, mut store) = seeded_store();
+    let old = store.products.values().next().expect("product").clone();
+    let mut new = old.clone();
+    new.id = old.id + 1000;
+    new.code = "NEW-CODE".into();
+    new.name = "Gói thay thế".into();
+    new.is_active = true;
+    let mut old_inactive = old.clone();
+    old_inactive.is_active = false;
+    old_inactive.replaced_by_id = Some(new.id);
+    old_inactive.group_code = None;
+    new.group_code = None;
+    store.products.insert(old_inactive.id, old_inactive.clone());
+    store.products.insert(new.id, new.clone());
+    for contract in store.contracts.values_mut() {
+        contract.status = cf_core::lifecycle::ContractStatus::Signed;
+        contract.product_id = Some(old_inactive.id);
+    }
+    let first = *store.contracts.keys().next().expect("contract");
+    store.contracts.get_mut(&first).expect("contract").product_id = Some(new.id);
+
+    let breakdown = cf_services::dashboard::breakdown::contracts_by_product(&store);
+    assert_eq!(breakdown.len(), 1, "{breakdown:?}");
+    assert_eq!(breakdown[0].name, "Gói thay thế");
+    assert_eq!(breakdown[0].count, store.contracts.len());
+
+    // Cùng mã nhóm cũng gộp, kể cả khi không nối replaced_by_id.
+    let mut same_group_old = old_inactive.clone();
+    same_group_old.replaced_by_id = None;
+    same_group_old.group_code = Some("FAM".into());
+    let mut same_group_new = new.clone();
+    same_group_new.group_code = Some("FAM".into());
+    store.products.insert(same_group_old.id, same_group_old);
+    store.products.insert(same_group_new.id, same_group_new);
+    let breakdown = cf_services::dashboard::breakdown::contracts_by_product(&store);
+    assert_eq!(breakdown.len(), 1, "{breakdown:?}");
+    assert_eq!(breakdown[0].name, "Gói thay thế");
+}

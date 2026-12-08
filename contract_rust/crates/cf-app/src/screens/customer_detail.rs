@@ -88,6 +88,7 @@ pub fn install(ui: &MainWindow, worker: &Worker<Ctx>, feedback: &Rc<Feedback>) {
     hub.on_detail_delete_doc(|doc_id| ask_delete_doc(i64::from(doc_id)));
     hub.on_detail_export_info(export_customer_info);
     hub.on_detail_download_bundle(download_customer_bundle);
+    hub.on_quotation_open(|path| open_quotation_file(&path));
     hub.on_detail_open_contract(|contract_id| {
         if let Some(ui) = with_state(|s| s.ui.clone()).and_then(|w| w.upgrade()) {
             ui.invoke_navigate(Screen::Contracts.index());
@@ -150,6 +151,7 @@ struct DetailLoaded {
     units: Vec<UnitBilling>,
     other_docs: Vec<CustomerDocRowData>,
     contracts: Vec<CustomerContractRowData>,
+    quotations: Vec<crate::QuotationRowData>,
 }
 
 fn empty_slot() -> CustomerDetailDocSlot {
@@ -332,6 +334,11 @@ fn load_detail(ctx: &Ctx, cid: i64) -> Result<DetailLoaded, String> {
         units,
         other_docs,
         contracts,
+        quotations: crate::quotation_rows::rows(
+            store,
+            cf_services::quotations::history::for_customer(store, cid),
+            None,
+        ),
     })
 }
 
@@ -352,6 +359,7 @@ fn apply_detail(res: Result<DetailLoaded, String>) {
                 hub.set_detail_bill_main(loaded.bill_main);
                 hub.set_detail_docs(ModelRc::new(VecModel::from(loaded.other_docs)));
                 hub.set_detail_contracts(ModelRc::new(VecModel::from(loaded.contracts)));
+                hub.set_detail_quotations(ModelRc::new(VecModel::from(loaded.quotations)));
                 hub.set_mode("detail".into());
             }
             push_billing_units();
@@ -665,4 +673,19 @@ fn download_customer_bundle() {
 
 fn with_state<R>(f: impl FnOnce(&mut State) -> R) -> Option<R> {
     STATE.with(|cell| cell.borrow_mut().as_mut().map(f))
+}
+
+/// Mở file báo giá đã lưu (đường dẫn người dùng chọn khi lưu).
+pub fn open_quotation_file(path: &str) {
+    let path = std::path::Path::new(path);
+    if !path.is_file() {
+        toast_from_worker(
+            ToastKind::Warning,
+            "File báo giá không còn ở chỗ đã lưu (có thể đã bị chuyển hoặc xóa).".to_owned(),
+        );
+        return;
+    }
+    if let Err(error) = files::open_path(path) {
+        toast_from_worker(ToastKind::Danger, format!("Không mở được file: {error}"));
+    }
 }

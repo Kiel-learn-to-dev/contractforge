@@ -1,0 +1,49 @@
+import { Theme } from "../theme.slint";
+import { Card, CfButton, StatusBadge } from "common.slint";
+import { QuotationRowData } from "../types.slint";
+
+// Thẻ "Báo giá đã sinh". Ở chi tiết hợp đồng (`can-link`) mỗi dòng có nút gán / bỏ gán.
+export component QuotationListCard inherits Card {
+    in property <[QuotationRowData]> rows;
+    in property <string> heading: "BÁO GIÁ ĐÃ SINH";
+    in property <string> empty-text: "Chưa có báo giá nào.";
+    in property <bool> can-link: false;
+    callback open-file(string);
+    callback toggle-link(int, bool);
+
+    VerticalLayout {
+        padding: Theme.pad;
+        spacing: 8px;
+        Text { text: root.heading + " (" + root.rows.length + ")"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+        Rectangle { height: 1px; background: Theme.border; }
+        if root.rows.length == 0 : Text { text: root.empty-text; color: Theme.text-muted; font-size: Theme.font-small; wrap: word-wrap; }
+        for row in root.rows : Rectangle {
+            height: 40px;
+            border-radius: Theme.radius-sm;
+            background: Theme.background;
+            HorizontalLayout {
+                padding-left: 10px; padding-right: 6px; spacing: 8px;
+                Text { width: 82px; text: row.date; color: Theme.text; font-weight: 600; vertical-alignment: center; }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    Text { text: row.title; color: Theme.text; overflow: elide; }
+                    Text { text: row.kind + (row.link-label != "" ? " · " + row.link-label : ""); color: Theme.text-muted; font-size: Theme.font-xs; overflow: elide; }
+                }
+                Text { width: 110px; text: row.total; color: Theme.text; font-weight: 600; horizontal-alignment: right; vertical-alignment: center; }
+                if root.can-link : CfButton {
+                    y: (parent.height - self.height) / 2;
+                    text: row.linked-here ? "Bỏ gán" : "Gán vào HĐ này";
+                    variant: row.linked-here ? "secondary" : "outline-primary";
+                    clicked => { root.toggle-link(row.id, !row.linked-here); }
+                }
+                CfButton {
+                    y: (parent.height - self.height) / 2;
+                    text: "Mở file";
+                    enabled: row.has-file;
+                    clicked => { root.open-file(row.file-path); }
+                }
+            }
+        }
+    }
+}

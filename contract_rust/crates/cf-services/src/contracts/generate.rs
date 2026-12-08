@@ -29,6 +29,8 @@ pub struct GenerateResult {
     pub file_name: String,
     pub bundle_path: Option<PathBuf>,
     pub attachments_count: usize,
+    /// Số văn bản kèm bị bỏ vì mẫu hợp đồng cũ đã chứa sẵn biên bản cùng loại.
+    pub skipped_attachments: usize,
 }
 
 /// Cách trả văn bản kèm theo khi sinh hợp đồng.
@@ -162,8 +164,16 @@ pub fn generate_docx_with(
     let rendered = compiled
         .render(&render_data)
         .map_err(|error| ServiceError::Invalid(format!("Lỗi khi render .docx: {error}")))?;
-    let merge_attachments = output == AttachmentOutput::Merged
-        && !super::render::requires_exact_template_layout(&template.code);
+    let exact_layout = super::render::requires_exact_template_layout(&template.code);
+    // Mẫu cũ đã gồm biên bản bàn giao/nghiệm thu và thanh lý; bản tách riêng của nhóm sản phẩm
+    // sinh kèm sẽ trùng nội dung nên bỏ, chỉ giữ văn bản dùng chung hoặc loại "Khác".
+    let before = attachment_templates.len();
+    if exact_layout {
+        attachment_templates
+            .retain(|item| !template_rules::preselected_attachment(&item.to_info()));
+    }
+    let skipped_attachments = before - attachment_templates.len();
+    let merge_attachments = output == AttachmentOutput::Merged && !exact_layout;
     if merge_attachments {
         attachment_templates.sort_by_key(|item| (attachment_rank(&item.contract_type), item.id));
     }
@@ -326,6 +336,7 @@ pub fn generate_docx_with(
         file_name,
         bundle_path,
         attachments_count: attachment_templates.len(),
+        skipped_attachments,
     })
 }
 

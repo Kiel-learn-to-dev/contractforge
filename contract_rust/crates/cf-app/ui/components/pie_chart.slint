@@ -16,6 +16,12 @@ export component PieChart inherits Card {
             font-weight: 600;
             color: Theme.text;
         }
+        Text {
+            text: "HĐ trong vòng đời hiệu lực (đã ký, đã xuất hóa đơn, đã thanh toán); gói cũ gộp vào gói thay thế.";
+            font-size: Theme.font-xs;
+            color: Theme.text-muted;
+            wrap: word-wrap;
+        }
 
         if root.items.length == 0 : Text {
             text: "Chưa có hợp đồng đang hiệu lực.";

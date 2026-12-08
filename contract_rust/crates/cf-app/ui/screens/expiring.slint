@@ -1,6 +1,6 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
-import { Card, CfButton, EmptyState, StatusBadge, TabPill } from "../components/common.slint";
+import { Card, CfButton, EmptyState, StatusBadge, TabPill, BackLink } from "../components/common.slint";
 import { ExpiringHub } from "../globals.slint";
 
 // S02 — Hợp đồng sắp hết hạn (lọc 7/14/30/60/90 ngày, màu mức độ khẩn, click KH, xuất CSV).
@@ -10,7 +10,7 @@ export component ExpiringScreen inherits VerticalLayout {
     HorizontalLayout {
         height: 36px;
         spacing: Theme.gap;
-        CfButton { text: "‹ Tổng quan"; clicked => { ExpiringHub.back(); } }
+        BackLink { text: "Tổng quan"; clicked => { ExpiringHub.back(); } }
         Text {
             text: "Hợp đồng sắp hết hạn";
             font-size: Theme.font-title;

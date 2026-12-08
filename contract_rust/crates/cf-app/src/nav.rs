@@ -1,4 +1,4 @@
-//! Điều hướng màn hình: enum `Screen` và ngăn xếp Quay lại tối đa 20 mục (05_GIAO_DIEN §2).
+//! Điều hướng màn hình: enum `Screen` và màn hình đang mở.
 
 /// Chín mục của thanh bên, theo đúng thứ tự hiển thị.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -58,21 +58,17 @@ impl Screen {
     }
 }
 
-/// Số mục tối đa giữ trong ngăn xếp Quay lại.
-pub const HISTORY_LIMIT: usize = 20;
-
-/// Màn hình hiện tại và lịch sử để Quay lại.
+/// Màn hình đang mở trên thanh bên. Không giữ lịch sử: "Quay lại" là đi lên màn cha
+/// trong cùng một mục (nút BackLink của từng màn con), không phải lùi giữa các mục.
 #[derive(Debug)]
 pub struct Nav {
     current: Screen,
-    history: Vec<Screen>,
 }
 
 impl Default for Nav {
     fn default() -> Self {
         Self {
             current: Screen::Dashboard,
-            history: Vec::new(),
         }
     }
 }
@@ -82,65 +78,21 @@ impl Nav {
         self.current
     }
 
-    pub fn can_go_back(&self) -> bool {
-        !self.history.is_empty()
-    }
-
-    /// Chuyển sang màn hình khác. Chọn đúng màn hình đang mở thì không làm gì.
     pub fn navigate(&mut self, screen: Screen) {
-        if screen == self.current {
-            return;
-        }
-        self.history.push(self.current);
-        if self.history.len() > HISTORY_LIMIT {
-            self.history.remove(0);
-        }
         self.current = screen;
-    }
-
-    /// Quay lại màn hình trước. Trả về màn hình mới, hoặc None nếu không còn lịch sử.
-    pub fn back(&mut self) -> Option<Screen> {
-        let previous = self.history.pop()?;
-        self.current = previous;
-        Some(previous)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{HISTORY_LIMIT, Nav, Screen};
+    use super::{Nav, Screen};
 
     #[test]
-    fn navigate_then_back_returns_to_previous_screen() {
+    fn navigate_sets_current_screen() {
         let mut nav = Nav::default();
-        nav.navigate(Screen::Customers);
+        assert_eq!(nav.current(), Screen::Dashboard);
         nav.navigate(Screen::Products);
         assert_eq!(nav.current(), Screen::Products);
-        assert_eq!(nav.back(), Some(Screen::Customers));
-        assert_eq!(nav.back(), Some(Screen::Dashboard));
-        assert_eq!(nav.back(), None);
-        assert!(!nav.can_go_back());
-    }
-
-    #[test]
-    fn same_screen_is_not_pushed() {
-        let mut nav = Nav::default();
-        nav.navigate(Screen::Dashboard);
-        assert!(!nav.can_go_back());
-    }
-
-    #[test]
-    fn history_is_capped_at_limit() {
-        let mut nav = Nav::default();
-        for index in 0..(HISTORY_LIMIT + 5) {
-            let screen = Screen::ALL[index % Screen::ALL.len()];
-            nav.navigate(screen);
-        }
-        let mut steps = 0;
-        while nav.back().is_some() {
-            steps += 1;
-        }
-        assert_eq!(steps, HISTORY_LIMIT);
     }
 
     #[test]

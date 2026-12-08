@@ -1,0 +1,40 @@
+// Bộ icon nét đơn vẽ bằng Path (khung 24×24, nét tròn kiểu Lucide).
+// Không dùng ký tự Unicode làm icon: renderer femtovg không có font dự phòng cho các ký tự
+// như ⟳ ✓ ⚠ ✕ ↕ nên chúng hiện thành ô vuông.
+//
+// Tên hỗ trợ: chevron-left, chevron-right, arrow-left, arrow-right, refresh, check, x,
+// alert, sort.
+export component Icon {
+    in property <string> name;
+    in property <length> size: 16px;
+    in property <color> color: #334155;
+    in property <length> stroke: 1.75px;
+
+    width: root.size;
+    height: root.size;
+    accessible-role: none;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        fill: transparent;
+        stroke: root.color;
+        stroke-width: root.stroke;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        commands: root.name == "chevron-left" ? "M 15 18 L 9 12 L 15 6"
+            : root.name == "chevron-right" ? "M 9 18 L 15 12 L 9 6"
+            : root.name == "arrow-left" ? "M 19 12 L 5 12 M 12 19 L 5 12 L 12 5"
+            : root.name == "arrow-right" ? "M 5 12 L 19 12 M 12 5 L 19 12 L 12 19"
+            : root.name == "refresh" ? "M 21 12 A 9 9 0 1 1 12 3 C 14.52 3 16.93 4 18.74 5.74 L 21 8 M 21 3 L 21 8 L 16 8"
+            : root.name == "check" ? "M 20 6 L 9 17 L 4 12"
+            : root.name == "x" ? "M 18 6 L 6 18 M 6 6 L 18 18"
+            : root.name == "alert" ? "M 10.29 3.86 L 1.82 18 A 2 2 0 0 0 3.53 21 L 20.47 21 A 2 2 0 0 0 22.18 18 L 13.71 3.86 A 2 2 0 0 0 10.29 3.86 Z M 12 9 L 12 13 M 12 17 L 12.01 17"
+            : root.name == "sort" ? "M 7 15 L 12 20 L 17 15 M 7 9 L 12 4 L 17 9"
+            : "";
+    }
+}

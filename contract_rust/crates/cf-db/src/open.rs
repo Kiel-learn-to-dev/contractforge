@@ -54,6 +54,31 @@ pub fn open(path: impl AsRef<std::path::Path>) -> Result<Connection, DbError> {
         }
         transaction.commit()?;
     }
+    migrate(&connection)?;
     schema::check_schema(&connection)?;
     Ok(connection)
+}
+
+/// Bảng do bản Rust thêm sau khi tách khỏi Python. Chạy được nhiều lần (IF NOT EXISTS).
+const MIGRATIONS: &str = "
+CREATE TABLE IF NOT EXISTS quotations (
+    id INTEGER NOT NULL PRIMARY KEY,
+    customer_id INTEGER REFERENCES customers (id) ON DELETE SET NULL,
+    contract_id INTEGER REFERENCES contracts (id) ON DELETE SET NULL,
+    kind VARCHAR(20) NOT NULL,
+    title VARCHAR(300) NOT NULL,
+    customer_name VARCHAR(300),
+    total_amount NUMERIC(18, 0),
+    quotation_date DATE,
+    file_path TEXT,
+    file_name VARCHAR(300),
+    created_at DATETIME NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_quotations_customer_id ON quotations (customer_id);
+CREATE INDEX IF NOT EXISTS ix_quotations_contract_id ON quotations (contract_id);
+";
+
+fn migrate(connection: &Connection) -> Result<(), DbError> {
+    connection.execute_batch(MIGRATIONS)?;
+    Ok(())
 }

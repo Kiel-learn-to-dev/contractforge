@@ -62,6 +62,7 @@ struct Detail {
     product_group: String,
     pricing_model: String,
     items: Vec<ContractItemViewRow>,
+    quotations: Vec<crate::QuotationRowData>,
     pre_vat: String,
     vat: String,
     total: String,
@@ -168,6 +169,8 @@ pub fn install(ui: &MainWindow, worker: &Worker<Ctx>, feedback: &Rc<Feedback>) {
             ui.invoke_template_open(tid);
         }
     });
+    hub.on_quotation_open(|path| crate::screens::customer_detail::open_quotation_file(&path));
+    hub.on_quotation_link(link_quotation);
     hub.on_open_docx(|| open_stored_file(false));
     hub.on_open_folder(open_stored_folder);
     hub.on_open_bundle(|| open_stored_file(true));
@@ -232,13 +235,42 @@ pub fn open(id: i64) {
     reload();
 }
 
-fn close() {
+/// Đóng chi tiết hợp đồng, về danh sách.
+pub fn close() {
     with_screen(|screen| screen.contract_id = None);
     if let Some(ui) = with_screen(|screen| screen.ui.clone()).and_then(|weak| weak.upgrade()) {
         ui.global::<ContractHub>()
             .set_detail_submode("detail".into());
         ui.set_contract_detail_id(0);
     }
+}
+
+/// Gán / bỏ gán một báo giá vào hợp đồng đang xem.
+fn link_quotation(quotation_id: i32, link: bool) {
+    let Some((worker, id)) =
+        with_screen(|screen| screen.contract_id.map(|id| (screen.worker.clone(), id))).flatten()
+    else {
+        return;
+    };
+    let quotation_id = i64::from(quotation_id);
+    worker.run(
+        move |ctx| {
+            cf_services::quotations::history::link_contract(ctx, quotation_id, link.then_some(id))
+                .map_err(|error| error.user_message())
+        },
+        move |result| match result {
+            Ok(()) => post_to_ui(move || {
+                reload();
+                crate::screens::customer_detail::reload();
+                toast_from_worker(
+                    ToastKind::Success,
+                    if link { "Đã gán báo giá vào hợp đồng" } else { "Đã bỏ gán báo giá" }
+                        .to_owned(),
+                );
+            }),
+            Err(message) => toast_from_worker(ToastKind::Danger, message),
+        },
+    );
 }
 
 pub fn reload() {
@@ -330,7 +362,7 @@ fn load(ctx: &mut Ctx, id: i64) -> Result<Detail, String> {
         .map(|status| (status.as_str().to_owned(), status.label().to_owned()))
         .collect();
     let info = format!(
-        "Khách hàng: {customer_name}\nGói chính: {product_name}\nNgày ký: {} · Hiệu lực: {} → {}\nTổng tiền: {} · Số tháng: {} · Số cơ sở: {}",
+        "Khách hàng: {customer_name}\nGói chính: {product_name}\nNgày ký: {} · Hiệu lực: {} – {}\nTổng tiền: {} · Số tháng: {} · Số cơ sở: {}",
         view::date_text(contract.sign_date),
         view::date_text(contract.start_date),
         view::date_text(contract.end_date),
@@ -434,10 +466,18 @@ fn load(ctx: &mut Ctx, id: i64) -> Result<Detail, String> {
         .product_id
         .and_then(|pid| store.products.get(&pid))
         .and_then(|p| p.group_code.as_deref());
+    // Mẫu cũ đã chứa sẵn các biên bản này nên không tick sẵn bản tách riêng.
+    let legacy_main = contract
+        .template_id
+        .and_then(|tid| store.templates.get(&tid))
+        .is_some_and(|t| {
+            cf_services::contracts::render::requires_exact_template_layout(&t.code)
+        });
     let attachments = templates_for(store, group, Role::Attachment, true)
         .into_iter()
         .map(|t| {
-            let preselect = cf_core::template_rules::preselected_attachment(&t.to_info());
+            let preselect = !legacy_main
+                && cf_core::template_rules::preselected_attachment(&t.to_info());
             (t.id, format!("{} ({})", t.name, t.contract_type), preselect)
         })
         .collect();
@@ -497,6 +537,11 @@ fn load(ctx: &mut Ctx, id: i64) -> Result<Detail, String> {
         product_group,
         pricing_model: contract.pricing_model.clone(),
         items,
+        quotations: crate::quotation_rows::rows(
+            store,
+            cf_services::quotations::history::for_contract(store, contract.id),
+            Some(contract.id),
+        ),
         pre_vat: view::money_text(contract.total_pre_vat),
         vat: view::money_text(contract.total_vat),
         total: view::money_text(contract.total_amount),
@@ -624,6 +669,7 @@ fn apply(result: Result<Detail, String>) {
             hub.set_detail_product_group(detail.product_group.into());
             hub.set_detail_pricing_model(detail.pricing_model.into());
             hub.set_detail_items(ModelRc::new(VecModel::from(detail.items)));
+            hub.set_detail_quotations(ModelRc::new(VecModel::from(detail.quotations)));
             hub.set_detail_pre_vat(detail.pre_vat.into());
             hub.set_detail_vat(detail.vat.into());
             hub.set_detail_total(detail.total.into());
@@ -932,11 +978,17 @@ fn generate() {
         move |result| {
             match result {
                 Ok(outcome) => {
-                    let message = if outcome.bundle_path.is_some() {
+                    let mut message = if outcome.bundle_path.is_some() {
                         format!("Đã sinh {} và ZIP văn bản kèm theo", outcome.file_name)
                     } else {
                         format!("Đã sinh {}", outcome.file_name)
                     };
+                    if outcome.skipped_attachments > 0 {
+                        message.push_str(&format!(
+                            ". Bỏ {} biên bản vì mẫu cũ đã có sẵn",
+                            outcome.skipped_attachments
+                        ));
+                    }
                     toast_from_worker(ToastKind::Success, message);
                 }
                 Err(error) => toast_from_worker(ToastKind::Danger, error.user_message()),
