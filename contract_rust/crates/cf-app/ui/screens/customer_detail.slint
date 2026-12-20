@@ -136,30 +136,31 @@ export component CustomerDetailScreen inherits VerticalLayout {
                     VerticalLayout {
                         padding: Theme.pad;
                         spacing: 10px;
-                        Text { text: "ĐỊA CHỈ & PHÁP LÝ"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+                        Text { text: "ĐỊA CHỈ & PHÁP LÝ"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                         Rectangle { height: 1px; background: Theme.border; }
                         HorizontalLayout {
                             spacing: 12px;
-                            KvRow { horizontal-stretch: 1; label: "MÃ SỐ THUẾ"; value: root.profile.tax-code; }
-                            KvRow { horizontal-stretch: 1; label: "MÃ QHNS"; value: root.profile.budget-relation-code; }
-                            KvRow { horizontal-stretch: 1; label: "MÃ KCB BHYT"; value: root.profile.kcb-code; }
+                            KvRow { min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; label: "MÃ SỐ THUẾ"; value: root.profile.tax-code; }
+                            KvRow { min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; label: "MÃ QHNS"; value: root.profile.budget-relation-code; }
+                            KvRow { min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; label: "MÃ KCB BHYT"; value: root.profile.kcb-code; }
                         }
                         HorizontalLayout {
                             spacing: 12px;
-                            KvRow { horizontal-stretch: 1; label: "SỐ QĐ THÀNH LẬP"; value: root.profile.decision-number; }
-                            KvRow { horizontal-stretch: 1; label: "NGÀY THÀNH LẬP"; value: root.profile.decision-date; }
+                            KvRow { min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; label: "SỐ QĐ THÀNH LẬP"; value: root.profile.decision-number; }
+                            KvRow { min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; label: "NGÀY THÀNH LẬP"; value: root.profile.decision-date; }
+                            Rectangle { min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; }
                         }
                         HorizontalLayout {
                             spacing: 12px;
-                            KvRow { horizontal-stretch: 1; label: "ĐẠI DIỆN PHÁP LÝ"; value: root.profile.representative-name; }
-                            KvRow { horizontal-stretch: 1; label: "CHỨC VỤ"; value: root.profile.representative-title; }
-                            KvRow { width: 90px; label: "XƯNG HÔ"; value: root.profile.representative-gender; }
+                            KvRow { min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; label: "ĐẠI DIỆN PHÁP LÝ"; value: root.profile.representative-name; }
+                            KvRow { min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; label: "CHỨC VỤ"; value: root.profile.representative-title; }
+                            KvRow { min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; label: "XƯNG HÔ"; value: root.profile.representative-gender; }
                         }
                         HorizontalLayout {
                             spacing: 12px;
-                            KvRow { horizontal-stretch: 2; label: "ĐỊA CHỈ"; value: root.profile.address; }
-                            KvRow { horizontal-stretch: 1; label: "XÃ / PHƯỜNG"; value: root.profile.ward; }
-                            KvRow { horizontal-stretch: 1; label: "TỈNH / TP"; value: root.profile.province; }
+                            KvRow { min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; label: "ĐỊA CHỈ"; value: root.profile.address; }
+                            KvRow { min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; label: "XÃ / PHƯỜNG"; value: root.profile.ward; }
+                            KvRow { min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; label: "TỈNH / TP"; value: root.profile.province; }
                         }
                         if root.profile.full-address-preview != "" : Rectangle {
                             border-radius: Theme.radius-sm;
@@ -186,7 +187,7 @@ export component CustomerDetailScreen inherits VerticalLayout {
                         padding: Theme.pad;
                         spacing: 8px;
                         HorizontalLayout {
-                            Text { text: "HỒ SƠ GIẤY TỜ (PDF/JPG/PNG, tối đa 5 MB)"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; vertical-alignment: center; }
+                            Text { text: "HỒ SƠ GIẤY TỜ (PDF/JPG/PNG, tối đa 5 MB)"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; vertical-alignment: center; }
                             Rectangle { horizontal-stretch: 1; }
                             StatusBadge { label: root.profile.doc-count-text; variant: "secondary"; }
                         }
@@ -241,7 +242,7 @@ export component CustomerDetailScreen inherits VerticalLayout {
                             spacing: 8px;
                             LineEdit {
                                 horizontal-stretch: 1;
-                                height: 32px;
+                                height: Theme.control-height;
                                 placeholder-text: "Nhập tên giấy tờ khác (bắt buộc)...";
                                 text <=> root.other-doc-label;
                             }
@@ -256,7 +257,7 @@ export component CustomerDetailScreen inherits VerticalLayout {
                         padding: Theme.pad;
                         spacing: 8px;
                         HorizontalLayout {
-                            Text { text: "HỢP ĐỒNG LIÊN QUAN (" + root.contracts.length + ")"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; vertical-alignment: center; }
+                            Text { text: "HỢP ĐỒNG LIÊN QUAN (" + root.contracts.length + ")"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; vertical-alignment: center; }
                             Rectangle { horizontal-stretch: 1; }
                             CfButton { text: "+ Tạo hợp đồng ngay"; variant: "outline-primary"; clicked => { root.create-contract(); } }
                         }
@@ -269,7 +270,7 @@ export component CustomerDetailScreen inherits VerticalLayout {
                             hta := TouchArea { mouse-cursor: pointer; clicked => { root.open-contract(contract.id); } }
                             HorizontalLayout {
                                 padding-left: 10px; padding-right: 10px; spacing: 8px;
-                                Text { width: 145px; text: contract.number; color: Theme.primary; font-weight: 600; vertical-alignment: center; overflow: elide; }
+                                Text { width: 240px; text: contract.number; color: Theme.primary; font-weight: 600; vertical-alignment: center; overflow: elide; }
                                 Text { horizontal-stretch: 1; text: contract.product; color: Theme.text; vertical-alignment: center; overflow: elide; }
                                 Text { width: 160px; text: contract.sign-date + " – " + contract.end-date; color: Theme.text-muted; font-size: Theme.font-small; vertical-alignment: center; }
                                 Text { width: 115px; text: contract.total; color: Theme.text; font-weight: 600; horizontal-alignment: right; vertical-alignment: center; }
@@ -292,7 +293,7 @@ export component CustomerDetailScreen inherits VerticalLayout {
                         padding: Theme.pad;
                         spacing: 8px;
                         HorizontalLayout {
-                            Text { text: "CƠ SỞ TÍNH PHÍ"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; vertical-alignment: center; }
+                            Text { text: "CƠ SỞ TÍNH PHÍ"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; vertical-alignment: center; }
                             Rectangle { horizontal-stretch: 1; }
                             StatusBadge { label: root.profile.billed-units-badge; variant: "info"; }
                             Rectangle { width: 8px; }
@@ -327,13 +328,14 @@ export component CustomerDetailScreen inherits VerticalLayout {
             // CỘT PHẢI (sidebar)
             VerticalLayout {
                 horizontal-stretch: 1;
+                alignment: start;
                 spacing: 12px;
 
                 Card {
                     VerticalLayout {
                         padding: Theme.pad;
                         spacing: 8px;
-                        Text { text: "LIÊN HỆ & NGÂN HÀNG"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+                        Text { text: "LIÊN HỆ & NGÂN HÀNG"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                         Rectangle { height: 1px; background: Theme.border; }
                         KvRow { label: "ĐẦU MỐI LIÊN HỆ"; value: root.profile.contact-name; }
                         KvRow { label: "ĐIỆN THOẠI"; value: root.profile.phone; }
@@ -349,7 +351,7 @@ export component CustomerDetailScreen inherits VerticalLayout {
                     VerticalLayout {
                         padding: Theme.pad;
                         spacing: 6px;
-                        Text { text: "GHI CHÚ"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+                        Text { text: "GHI CHÚ"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                         Rectangle { height: 1px; background: Theme.border; }
                         Text { text: root.profile.notes; color: Theme.text; font-size: Theme.font-body; wrap: word-wrap; }
                     }
@@ -359,7 +361,7 @@ export component CustomerDetailScreen inherits VerticalLayout {
                     VerticalLayout {
                         padding: Theme.pad;
                         spacing: 8px;
-                        Text { text: "THÔNG TIN HỆ THỐNG"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+                        Text { text: "THÔNG TIN HỆ THỐNG"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                         Rectangle { height: 1px; background: Theme.border; }
                         KvRow { label: "NGÀY TẠO"; value: root.profile.created-at; }
                         KvRow { label: "CẬP NHẬT LẦN CUỐI"; value: root.profile.updated-at; }

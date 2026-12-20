@@ -11,14 +11,21 @@ use chrono::Datelike;
 
 use crate::nav::Screen;
 
+// Bang mau tiet che: mot mau nhan (cobalt) cung cac sac do xanh-xam, du phan biet lat bieu do
+// ma khong tao 'cau vong'. Do/cam chi danh cho canh bao (khop Theme trong ui/theme.slint).
+const INK: [u8; 3] = [25, 28, 30]; // Theme.text
+const PRIMARY: [u8; 3] = [0, 63, 177]; // Theme.primary
+const WARNING: [u8; 3] = [146, 80, 0]; // Theme.warning-fg
+const DANGER: [u8; 3] = [220, 38, 38]; // Theme.danger-fg
+
 const PIE_COLORS: [[u8; 3]; 7] = [
-    [0, 63, 177],    // #003fb1 cobalt
-    [22, 163, 74],   // #16a34a green
-    [217, 119, 6],   // #d97706 amber
-    [124, 58, 237],  // #7c3aed purple
-    [13, 148, 136],  // #0d9488 teal
-    [37, 99, 235],   // #2563eb blue
-    [100, 116, 139], // #64748b slate
+    [0, 63, 177],
+    [100, 116, 139],
+    [96, 134, 214],
+    [168, 178, 196],
+    [0, 35, 110],
+    [190, 205, 240],
+    [62, 72, 92],
 ];
 
 #[derive(Debug, Clone)]
@@ -106,6 +113,8 @@ pub struct DashboardView {
     pub monthly_new_text: String,
     pub monthly_signed_text: String,
     pub monthly_expired_text: String,
+    pub monthly_signed_nonzero: bool,
+    pub monthly_expired_nonzero: bool,
     pub monthly_value_text: String,
     pub top_customers: Vec<TopCustomerItem>,
     pub recent_activities: Vec<ActivityItem>,
@@ -125,37 +134,37 @@ pub fn load(ctx: &Ctx) -> DashboardView {
             "Đang cung cấp dịch vụ",
             summary.in_service.to_string(),
             contracts,
-            [22, 163, 74],
+            INK,
         ),
         metric(
             "Đã ký (chờ hóa đơn)",
             summary.signed.to_string(),
             contracts,
-            [13, 148, 136],
+            INK,
         ),
         metric(
             "Sắp hết hạn (30 ngày)",
             summary.expiring_soon.to_string(),
             contracts,
-            [217, 119, 6],
+            if summary.expiring_soon > 0 { WARNING } else { INK },
         ),
         metric(
             "Đã hết hạn",
             summary.expired.to_string(),
             contracts,
-            [220, 38, 38],
+            if summary.expired > 0 { DANGER } else { INK },
         ),
         metric(
             "Khách hàng",
             summary.total_customers.to_string(),
             Screen::Customers.index(),
-            [37, 99, 235],
+            INK,
         ),
         metric(
             "Đã từng sinh file",
             summary.generated.to_string(),
             contracts,
-            [79, 70, 229],
+            INK,
         ),
     ];
 
@@ -192,13 +201,13 @@ pub fn load(ctx: &Ctx) -> DashboardView {
 
     let total_all = summary.total_contracts.max(1) as f32;
     let dist_specs: [(&str, [u8; 3]); 7] = [
-        ("Draft", [100, 116, 139]),
-        ("Generated", [79, 70, 229]),
-        ("Sent", [37, 99, 235]),
-        ("Signed", [13, 148, 136]),
-        ("Invoiced", [217, 119, 6]),
-        ("PaidActive", [22, 163, 74]),
-        ("Expired", [220, 38, 38]),
+        ("Draft", PRIMARY),
+        ("Generated", PRIMARY),
+        ("Sent", PRIMARY),
+        ("Signed", PRIMARY),
+        ("Invoiced", PRIMARY),
+        ("PaidActive", PRIMARY),
+        ("Expired", DANGER),
     ];
     let status_dist = dist_specs
         .into_iter()
@@ -298,6 +307,8 @@ pub fn load(ctx: &Ctx) -> DashboardView {
         monthly_new_text: format!("{} HĐ mới tạo{}", ms.new_contracts, delta_fmt(ms.vs_new)),
         monthly_signed_text: format!("{} HĐ đã ký{}", ms.signed, delta_fmt(ms.vs_signed)),
         monthly_expired_text: format!("{} HĐ hết hạn tháng này", ms.expired_count),
+        monthly_signed_nonzero: ms.signed > 0,
+        monthly_expired_nonzero: ms.expired_count > 0,
         monthly_value_text: format!("Giá trị mới: {}", fmt_currency(Some(ms.new_value))),
         top_customers,
         recent_activities,

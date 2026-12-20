@@ -431,6 +431,8 @@ fn set_dashboard(weak: slint::Weak<MainWindow>, data: dashboard_view::DashboardV
     hub.set_monthly_new_text(data.monthly_new_text.into());
     hub.set_monthly_signed_text(data.monthly_signed_text.into());
     hub.set_monthly_expired_text(data.monthly_expired_text.into());
+    hub.set_monthly_signed_nonzero(data.monthly_signed_nonzero);
+    hub.set_monthly_expired_nonzero(data.monthly_expired_nonzero);
     hub.set_monthly_value_text(data.monthly_value_text.into());
     hub.set_top_customers(ModelRc::new(VecModel::from(tops)));
     hub.set_recent_activities(ModelRc::new(VecModel::from(acts)));

@@ -8,10 +8,32 @@ component NavItemRow inherits Rectangle {
     height: 36px;
     border-radius: Theme.radius-sm;
     background: root.active ? Theme.primary : (ta.has-hover ? Theme.primary-tint : transparent);
+    forward-focus: keyboard;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-checked: root.active;
+    accessible-action-default => { root.clicked(); }
 
     ta := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
+    }
+
+    keyboard := FocusScope {
+        width: 0px;
+        key-pressed(event) => {
+            if event.text == Key.Space || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    if keyboard.has-focus : Rectangle {
+        border-radius: Theme.radius-sm;
+        border-width: 2px;
+        border-color: root.active ? white : Theme.text;
     }
 
     Text {
@@ -77,7 +99,7 @@ export component Sidebar inherits Rectangle {
                     width: 32px;
                     height: 32px;
                     y: (parent.height - self.height) / 2;
-                    border-radius: 8px;
+                    border-radius: Theme.radius;
                     background: Theme.primary;
                     Text {
                         text: "CF";

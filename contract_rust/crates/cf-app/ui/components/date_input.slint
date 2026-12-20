@@ -46,7 +46,7 @@ export component DateInput inherits HorizontalLayout {
             viewbox-width: 16;
             viewbox-height: 16;
             commands: "M 2 3 H 14 V 14 H 2 Z M 2 6 H 14 M 5 1 V 5 M 11 1 V 5 M 5 9 H 7 M 9 9 H 11 M 5 11 H 7";
-            stroke: Theme.primary;
+            stroke: Theme.text-muted;
             stroke-width: 1.2px;
         }
     }
@@ -136,7 +136,7 @@ export component DateInput inherits HorizontalLayout {
                         && root.view-year == root.popup-date.year;
                     horizontal-stretch: 1;
                     background: selected ? Theme.primary : (day-touch.has-hover && day > 0 ? Theme.primary-tint : transparent);
-                    border-radius: 14px;
+                    border-radius: Theme.radius-sm;
                     Text {
                         text: day > 0 ? day : "";
                         font-size: Theme.font-small;

@@ -99,7 +99,7 @@ export component ContractFormScreen inherits ScrollView {
                     VerticalLayout {
                         padding: Theme.pad;
                         spacing: 10px;
-                        Text { text: "THÔNG TIN HỢP ĐỒNG"; font-weight: 700; color: Theme.primary; font-size: Theme.font-small; }
+                        Text { text: "THÔNG TIN HỢP ĐỒNG"; font-weight: 700; color: Theme.text; font-size: Theme.font-small; }
                         Rectangle { height: 1px; background: Theme.border; }
                         HorizontalLayout {
                             spacing: Theme.gap;
@@ -131,7 +131,7 @@ export component ContractFormScreen inherits ScrollView {
                             Text { text: "KHÁCH HÀNG (BÊN A) *"; font-size: Theme.font-xs; font-weight: 700; color: Theme.text-muted; }
                             LineEdit {
                                 min-width: 0px;
-                                height: 30px;
+                                height: Theme.control-height;
                                 placeholder-text: "Lọc nhanh theo tên hoặc mã không dấu...";
                                 text <=> ContractHub.customer-filter;
                                 edited(t) => { ContractHub.filter-customers(t); }
@@ -181,7 +181,7 @@ export component ContractFormScreen inherits ScrollView {
                     VerticalLayout {
                         padding: Theme.pad;
                         spacing: 10px;
-                        Text { text: "THỜI HẠN"; font-weight: 700; color: Theme.primary; font-size: Theme.font-small; }
+                        Text { text: "THỜI HẠN"; font-weight: 700; color: Theme.text; font-size: Theme.font-small; }
                         Rectangle { height: 1px; background: Theme.border; }
                         HorizontalLayout {
                             spacing: Theme.gap;
@@ -228,7 +228,7 @@ export component ContractFormScreen inherits ScrollView {
                     VerticalLayout {
                         padding: Theme.pad;
                         spacing: 10px;
-                        Text { text: "GIÁ TRỊ HỢP ĐỒNG & CƠ SỞ ÁP DỤNG"; font-weight: 700; color: Theme.success-fg; font-size: Theme.font-small; }
+                        Text { text: "GIÁ TRỊ HỢP ĐỒNG & CƠ SỞ ÁP DỤNG"; font-weight: 700; color: Theme.text; font-size: Theme.font-small; }
                         Rectangle { height: 1px; background: Theme.border; }
 
                         HorizontalLayout {
@@ -332,10 +332,10 @@ export component ContractFormScreen inherits ScrollView {
                             Text { text: "MÔ TẢ CÁCH TÍNH GIÁ"; font-size: Theme.font-xs; font-weight: 700; color: Theme.text-muted; }
                             LineEdit { min-width: 0px; height: Theme.control-height; text <=> ContractHub.pricing-desc; edited(t) => { root.field-changed("pricing_description", t); } }
                         }
-                        HorizontalLayout {
-                            spacing: Theme.gap;
-                            Text { width: 150px; text: "Tổng tiền ghi đè (tùy chọn)"; vertical-alignment: center; color: Theme.text-muted; font-size: Theme.font-small; }
-                            LineEdit { width: 200px; height: Theme.control-height; text <=> ContractHub.total-text; placeholder-text: "VD: 1.250.000"; edited(t) => { root.field-changed("total", t); } }
+                        VerticalLayout {
+                            spacing: 4px;
+                            Text { text: "TỔNG TIỀN GHI ĐÈ (TÙY CHỌN)"; font-size: Theme.font-xs; font-weight: 700; color: Theme.text-muted; }
+                            LineEdit { width: 240px; height: Theme.control-height; text <=> ContractHub.total-text; placeholder-text: "VD: 1.250.000"; edited(t) => { root.field-changed("total", t); } }
                         }
                     }
                 }
@@ -369,7 +369,7 @@ export component ContractFormScreen inherits ScrollView {
                         padding: Theme.pad;
                         spacing: 8px;
                         Text { text: "GHI CHÚ NỘI BỘ"; font-weight: 700; color: Theme.text; font-size: Theme.font-small; }
-                        LineEdit { min-width: 0px; height: 36px; text <=> ContractHub.notes; placeholder-text: "Ghi chú thêm cho hợp đồng..."; edited(t) => { root.field-changed("notes", t); } }
+                        LineEdit { min-width: 0px; height: Theme.control-height; text <=> ContractHub.notes; placeholder-text: "Ghi chú thêm cho hợp đồng..."; edited(t) => { root.field-changed("notes", t); } }
                     }
                 }
 
@@ -378,7 +378,7 @@ export component ContractFormScreen inherits ScrollView {
                     VerticalLayout {
                         padding: Theme.pad;
                         spacing: 6px;
-                        Text { text: "SINH KÈM VĂN BẢN (" + ContractHub.selected-att-count + ")"; font-weight: 700; color: Theme.info-fg; font-size: Theme.font-small; }
+                        Text { text: "SINH KÈM VĂN BẢN (" + ContractHub.selected-att-count + ")"; font-weight: 700; color: Theme.text; font-size: Theme.font-small; }
                         Rectangle { height: 1px; background: Theme.border; }
                         for att[idx] in ContractHub.form-attachments : CheckBox {
                             text: att.label;
@@ -399,9 +399,9 @@ export component ContractFormScreen inherits ScrollView {
                     VerticalLayout {
                         padding: Theme.pad;
                         spacing: 8px;
-                        CfButton { text: "Tạo hợp đồng và sinh .docx"; variant: "primary"; clicked => { root.save(true); } }
-                        CfButton { text: "Chỉ lưu nháp"; variant: "outline-primary"; clicked => { root.save(false); } }
-                        CfButton { text: "Hủy"; clicked => { ContractHub.cancel-form(); } }
+                        CfButton { width: 260px; text: "Tạo hợp đồng và sinh .docx"; variant: "primary"; clicked => { root.save(true); } }
+                        CfButton { width: 260px; text: "Chỉ lưu nháp"; variant: "secondary"; clicked => { root.save(false); } }
+                        CfButton { width: 260px; text: "Hủy"; clicked => { ContractHub.cancel-form(); } }
                         Rectangle {
                             background: Theme.warning-bg;
                             border-radius: Theme.radius-sm;

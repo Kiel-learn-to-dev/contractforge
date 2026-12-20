@@ -66,7 +66,7 @@ export component CustomersImportScreen inherits VerticalLayout {
                     spacing: 10px;
                     if root.import-mode == "grouped" : LineEdit {
                         width: 240px;
-                        height: 32px;
+                        height: Theme.control-height;
                         placeholder-text: "Tên sheet (trống = sheet đầu)";
                         text <=> root.sheet-name;
                     }
@@ -86,7 +86,7 @@ export component CustomersImportScreen inherits VerticalLayout {
             VerticalLayout {
                 padding: Theme.pad;
                 spacing: 6px;
-                Text { text: "HƯỚNG DẪN ĐỊNH DẠNG"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+                Text { text: "HƯỚNG DẪN ĐỊNH DẠNG"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                 Rectangle { height: 1px; background: Theme.border; }
                 Text {
                     text: root.import-mode == "grouped"

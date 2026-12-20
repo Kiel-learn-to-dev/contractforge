@@ -61,7 +61,7 @@ export component DossierScreen inherits VerticalLayout {
                 VerticalLayout {
                     padding: Theme.pad;
                     spacing: 6px;
-                    Text { text: "HỢP ĐỒNG ĐƯA VÀO HỒ SƠ (" + CustomerHub.dossier-contracts.length + ")"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+                    Text { text: "HỢP ĐỒNG ĐƯA VÀO HỒ SƠ (" + CustomerHub.dossier-contracts.length + ")"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                     Rectangle { height: 1px; background: Theme.border; }
                     if CustomerHub.dossier-contracts.length == 0 : Text { text: "Khách hàng chưa có hợp đồng đã ký / hiệu lực nào."; color: Theme.text-muted; font-size: Theme.font-small; }
                     for ct in CustomerHub.dossier-contracts : HorizontalLayout {

@@ -105,8 +105,8 @@ export component ProductsListScreen inherits VerticalLayout {
                                 width: 130px;
                                 spacing: 4px;
                                 alignment: end;
-                                CfButton { height: 32px; text: row.active ? "Ngừng" : "Bán lại"; clicked => { root.toggle-active(row.id); } }
-                                CfButton { height: 32px; text: "Sửa"; variant: "outline-primary"; clicked => { root.edit-product(row.id); } }
+                                CfButton { y: (parent.height - self.height) / 2; height: Theme.control-height; text: row.active ? "Ngừng" : "Bán lại"; clicked => { root.toggle-active(row.id); } }
+                                CfButton { y: (parent.height - self.height) / 2; height: Theme.control-height; text: "Sửa"; variant: "outline-primary"; clicked => { root.edit-product(row.id); } }
                             }
                         }
                     }

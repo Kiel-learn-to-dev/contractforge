@@ -66,7 +66,7 @@ export component SettingsScreen inherits VerticalLayout {
                         VerticalLayout {
                             padding: Theme.pad;
                             spacing: 10px;
-                            Text { text: "THÔNG TIN TỔ CHỨC (BÊN B — VIETTEL)"; color: Theme.primary; font-size: Theme.font-small; font-weight: 700; }
+                            Text { text: "THÔNG TIN TỔ CHỨC (BÊN B — VIETTEL)"; color: Theme.text; font-size: Theme.font-small; font-weight: 700; }
                             Text { text: "Thông tin tự điền vào hợp đồng mới. Sau khi sửa, bấm Sinh lại file trên hợp đồng cũ để cập nhật."; color: Theme.text-muted; font-size: Theme.font-small; wrap: word-wrap; }
                             Rectangle { height: 1px; background: Theme.border; }
 
@@ -119,7 +119,7 @@ export component SettingsScreen inherits VerticalLayout {
                         VerticalLayout {
                             padding: Theme.pad;
                             spacing: 8px;
-                            Text { text: "KHUÔN SỐ PHỤ LỤC"; color: Theme.primary; font-size: Theme.font-small; font-weight: 700; }
+                            Text { text: "KHUÔN SỐ PHỤ LỤC"; color: Theme.text; font-size: Theme.font-small; font-weight: 700; }
                             Rectangle { height: 1px; background: Theme.border; }
                             Text { text: "Bắt buộc chứa {seq} (số thứ tự) và {parent} (số hợp đồng gốc). VD: PL{seq}/{parent}"; color: Theme.text-muted; font-size: Theme.font-small; wrap: word-wrap; }
                             LineEdit { min-width: 0px; height: Theme.control-height; text <=> root.addendum-format; placeholder-text: "PL{seq}/{parent}"; }
@@ -134,11 +134,14 @@ export component SettingsScreen inherits VerticalLayout {
                         VerticalLayout {
                             padding: Theme.pad;
                             spacing: 8px;
-                            Text { text: "THƯ MỤC DỮ LIỆU & LƯU TRỮ"; color: Theme.primary; font-size: Theme.font-small; font-weight: 700; }
+                            Text { text: "THƯ MỤC DỮ LIỆU & LƯU TRỮ"; color: Theme.text; font-size: Theme.font-small; font-weight: 700; }
                             Rectangle { height: 1px; background: Theme.border; }
                             Text { text: "Cơ sở dữ liệu SQLite, mẫu văn bản và hợp đồng sinh ra được lưu tại:"; color: Theme.text-muted; font-size: Theme.font-small; wrap: word-wrap; }
                             Text { text: root.data-root; color: Theme.text; font-weight: 600; font-size: Theme.font-small; wrap: word-wrap; }
-                            CfButton { text: "Mở thư mục dữ liệu"; variant: "outline-primary"; clicked => { root.open-data-root(); } }
+                            HorizontalLayout {
+                                alignment: end;
+                                CfButton { text: "Mở thư mục dữ liệu"; variant: "outline-primary"; clicked => { root.open-data-root(); } }
+                            }
                         }
                     }
 
@@ -149,7 +152,10 @@ export component SettingsScreen inherits VerticalLayout {
                             Text { text: "HỆ THỐNG & BẢO TRÌ"; color: Theme.text; font-size: Theme.font-small; font-weight: 700; }
                             Rectangle { height: 1px; background: Theme.border; }
                             Text { text: "ContractForge Desktop (Rust + Slint · SQLite tương thích Python)."; color: Theme.text-muted; font-size: Theme.font-small; wrap: word-wrap; }
-                            CfButton { text: "Mở Thùng rác khách hàng"; variant: "outline-secondary"; clicked => { root.open-customer-trash(); } }
+                            HorizontalLayout {
+                                alignment: end;
+                                CfButton { text: "Mở Thùng rác khách hàng"; variant: "outline-secondary"; clicked => { root.open-customer-trash(); } }
+                            }
                         }
                     }
                 }

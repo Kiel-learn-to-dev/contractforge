@@ -42,7 +42,7 @@ export component BatchScreen inherits VerticalLayout {
                         VerticalLayout {
                             padding: Theme.pad;
                             spacing: 10px;
-                            Text { text: "1. THAM SỐ CHUNG"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+                            Text { height: Theme.control-height; text: "1. THAM SỐ CHUNG"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; vertical-alignment: center; }
                             Rectangle { height: 1px; background: Theme.border; }
                             HorizontalLayout {
                                 spacing: 12px;
@@ -106,17 +106,17 @@ export component BatchScreen inherits VerticalLayout {
                                 VerticalLayout {
                                     horizontal-stretch: 1; spacing: 3px;
                                     Text { text: "Đại diện"; font-size: Theme.font-xs; color: Theme.text-muted; }
-                                    LineEdit { min-width: 0px; height: 30px; text <=> BatchHub.party-b-rep; }
+                                    LineEdit { min-width: 0px; height: Theme.control-height; text <=> BatchHub.party-b-rep; }
                                 }
                                 VerticalLayout {
-                                    width: 120px; spacing: 3px;
+                                    width: 190px; spacing: 3px;
                                     Text { text: "Số UQ"; font-size: Theme.font-xs; color: Theme.text-muted; }
-                                    LineEdit { min-width: 0px; height: 30px; text <=> BatchHub.party-b-auth-num; }
+                                    LineEdit { min-width: 0px; height: Theme.control-height; text <=> BatchHub.party-b-auth-num; }
                                 }
                                 VerticalLayout {
-                                    width: 120px; spacing: 3px;
+                                    width: 150px; spacing: 3px;
                                     Text { text: "Ngày UQ"; font-size: Theme.font-xs; color: Theme.text-muted; }
-                                    DateInput { min-width: 0px; height: 30px; text <=> BatchHub.party-b-auth-date; }
+                                    DateInput { min-width: 0px; height: Theme.control-height; text <=> BatchHub.party-b-auth-date; }
                                 }
                             }
                         }
@@ -137,13 +137,13 @@ export component BatchScreen inherits VerticalLayout {
                             spacing: 8px;
                             HorizontalLayout {
                                 spacing: 6px;
-                                Text { text: "2. CHỌN KHÁCH HÀNG"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; vertical-alignment: center; }
+                                Text { text: "2. CHỌN KHÁCH HÀNG"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; vertical-alignment: center; }
                                 Rectangle { horizontal-stretch: 1; }
                                 CfButton { text: "Chọn hết"; clicked => { BatchHub.select-all-customers(true); } }
                                 CfButton { text: "Bỏ hết"; clicked => { BatchHub.select-all-customers(false); } }
                             }
                             LineEdit {
-                                height: 30px;
+                                height: Theme.control-height;
                                 placeholder-text: "Tìm nhanh khách hàng (tên hoặc mã)...";
                                 text <=> BatchHub.customer-search;
                                 edited(q) => { BatchHub.customer-search-changed(q); }
@@ -194,7 +194,7 @@ export component BatchScreen inherits VerticalLayout {
                 VerticalLayout {
                     padding: Theme.pad;
                     spacing: 6px;
-                    Text { text: "3. XEM TRƯỚC (" + BatchHub.preview-rows.length + " HỢP ĐỒNG) — CÓ THỂ SỬA SỐ HĐ"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+                    Text { text: "3. XEM TRƯỚC (" + BatchHub.preview-rows.length + " HỢP ĐỒNG) — CÓ THỂ SỬA SỐ HĐ"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                     Rectangle { height: 1px; background: Theme.border; }
                     Rectangle {
                         height: 28px;
@@ -214,7 +214,7 @@ export component BatchScreen inherits VerticalLayout {
                         Text { horizontal-stretch: 1; text: row.customer-name; color: Theme.text; vertical-alignment: center; overflow: elide; }
                         LineEdit {
                             width: 210px;
-                            height: 30px;
+                            height: Theme.control-height;
                             text: row.contract-number;
                             edited(val) => { BatchHub.preview-number-edited(idx, val); }
                         }
@@ -301,7 +301,7 @@ export component BatchScreen inherits VerticalLayout {
                 VerticalLayout {
                     padding: Theme.pad;
                     spacing: 10px;
-                    Text { text: "1. UPLOAD FILE EXCEL & CHỌN MẪU"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+                    Text { text: "1. UPLOAD FILE EXCEL & CHỌN MẪU"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                     Rectangle { height: 1px; background: Theme.border; }
                     HorizontalLayout {
                         spacing: 12px;
@@ -352,7 +352,7 @@ export component BatchScreen inherits VerticalLayout {
                 VerticalLayout {
                     padding: Theme.pad;
                     spacing: 6px;
-                    Text { text: "KẾT QUẢ PHÂN TÍCH (" + BatchHub.import-preview-rows.length + " DÒNG HỢP LỆ)"; font-size: Theme.font-small; font-weight: 700; color: Theme.success-fg; }
+                    Text { text: "KẾT QUẢ PHÂN TÍCH (" + BatchHub.import-preview-rows.length + " DÒNG HỢP LỆ)"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                     Rectangle {
                         height: 28px;
                         background: Theme.surface-2;

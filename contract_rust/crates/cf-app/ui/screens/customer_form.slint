@@ -62,7 +62,7 @@ export component CustomerFormScreen inherits VerticalLayout {
                 VerticalLayout {
                     padding: Theme.pad;
                     spacing: 8px;
-                    Text { text: "1. THÔNG TIN NHẬN DIỆN"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+                    Text { text: "1. THÔNG TIN NHẬN DIỆN"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                     Rectangle { height: 1px; background: Theme.border; }
                     HorizontalLayout {
                         spacing: 10px;
@@ -103,7 +103,7 @@ export component CustomerFormScreen inherits VerticalLayout {
                 VerticalLayout {
                     padding: Theme.pad;
                     spacing: 8px;
-                    Text { text: "2. ĐỊA CHỈ (2 CẤP)"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+                    Text { text: "2. ĐỊA CHỈ (2 CẤP)"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                     Rectangle { height: 1px; background: Theme.border; }
                     FieldLbl { label: "ĐỊA CHỈ CHI TIẾT"; }
                     LineEdit { min-width: 0px; height: Theme.control-height; text <=> root.data.address; placeholder-text: "Số nhà, đường, ấp, khu phố…"; }
@@ -143,7 +143,7 @@ export component CustomerFormScreen inherits VerticalLayout {
                 VerticalLayout {
                     padding: Theme.pad;
                     spacing: 8px;
-                    Text { text: "3. PHÁP LÝ, ĐẠI DIỆN, LIÊN HỆ & NGÂN HÀNG"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+                    Text { text: "3. PHÁP LÝ, ĐẠI DIỆN, LIÊN HỆ & NGÂN HÀNG"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                     Rectangle { height: 1px; background: Theme.border; }
                     HorizontalLayout {
                         spacing: 10px;
@@ -197,7 +197,7 @@ export component CustomerFormScreen inherits VerticalLayout {
                     spacing: 8px;
                     HorizontalLayout {
                         spacing: 8px;
-                        Text { text: "4. ĐƠN VỊ CON / ĐIỂM TRẠM & CƠ SỞ TÍNH PHÍ"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; vertical-alignment: center; }
+                        Text { text: "4. ĐƠN VỊ CON / ĐIỂM TRẠM & CƠ SỞ TÍNH PHÍ"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; vertical-alignment: center; }
                         StatusBadge { y: (parent.height - self.height) / 2; label: CustomerHub.form-billed-badge; variant: "info"; }
                         Rectangle { horizontal-stretch: 1; }
                         CfButton { text: "+ Thêm điểm trạm"; variant: "outline-primary"; clicked => { root.add-unit(); } }

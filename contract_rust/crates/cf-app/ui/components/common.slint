@@ -25,7 +25,7 @@ export component StatusBadge inherits Rectangle {
     in property <string> icon;
 
     background: bg;
-    border-radius: 11px;
+    border-radius: Theme.radius-sm;
     height: 22px;
     width: label-text.preferred-width + (root.icon != "" ? 18px : 0px) + 16px;
 
@@ -117,7 +117,7 @@ export component CfButton inherits Rectangle {
 
     property <bool> has-icon: root.icon != "";
     property <color> fg: (variant == "primary" || variant == "danger" || variant == "success") ? white
-        : (variant == "outline-primary" ? Theme.primary : Theme.text-2);
+        : Theme.text-2;
 
     height: Theme.control-height;
     width: btn-lbl.preferred-width + (root.has-icon ? (root.text != "" ? 22px : 16px) : 0px) + 24px;
@@ -128,12 +128,11 @@ export component CfButton inherits Rectangle {
     accessible-enabled: root.enabled;
     accessible-action-default => { if root.enabled { root.clicked(); } }
     opacity: root.enabled ? 1.0 : 0.45;
-    border-width: (variant == "secondary" || variant == "outline-primary") ? 1px : 0px;
-    border-color: variant == "outline-primary" ? Theme.primary : Theme.border-strong;
+    border-width: (variant == "primary" || variant == "danger" || variant == "success") ? 0px : 1px;
+    border-color: Theme.border-strong;
     background: variant == "primary" ? (ta.has-hover && root.enabled ? Theme.primary-hover : Theme.primary)
         : variant == "danger" ? (ta.has-hover && root.enabled ? #b91c1c : Theme.danger-fg)
         : variant == "success" ? (ta.has-hover && root.enabled ? #105c37 : Theme.success-fg)
-        : variant == "outline-primary" ? (ta.has-hover && root.enabled ? Theme.primary-tint : Theme.surface)
         : (ta.has-hover && root.enabled ? Theme.surface-2 : Theme.surface);
 
     ta := TouchArea {
@@ -186,10 +185,32 @@ export component TabPill inherits Rectangle {
     width: tab-lbl.preferred-width + 26px;
     border-radius: Theme.radius-sm;
     background: root.active ? Theme.primary : (ta.has-hover ? Theme.primary-tint : transparent);
+    forward-focus: keyboard;
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-checked: root.active;
+    accessible-action-default => { root.clicked(); }
 
     ta := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
+    }
+
+    keyboard := FocusScope {
+        width: 0px;
+        key-pressed(event) => {
+            if event.text == Key.Space || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    if keyboard.has-focus : Rectangle {
+        border-radius: Theme.radius-sm;
+        border-width: 2px;
+        border-color: root.active ? white : Theme.text;
     }
 
     tab-lbl := Text {

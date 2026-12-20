@@ -60,7 +60,7 @@ export component QuotationScreen inherits VerticalLayout {
                     padding: Theme.pad;
                     spacing: 12px;
                     HorizontalLayout {
-                        Text { text: "BÁO GIÁ THEO DANH MỤC SẢN PHẨM"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; letter-spacing: 0.4px; vertical-alignment: center; }
+                        Text { text: "BÁO GIÁ THEO DANH MỤC SẢN PHẨM"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; letter-spacing: 0.4px; vertical-alignment: center; }
                         Rectangle { horizontal-stretch: 1; }
                         CfButton { text: "Đặt lại"; clicked => { QuotationHub.catalog-reset(); } }
                     }
@@ -200,7 +200,7 @@ export component QuotationScreen inherits VerticalLayout {
                     spacing: 8px;
                     HorizontalLayout {
                         spacing: 10px;
-                        Text { text: "ĐƠN VỊ PHÁT HÀNH BÁO GIÁ"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; vertical-alignment: center; }
+                        Text { text: "ĐƠN VỊ PHÁT HÀNH BÁO GIÁ"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; vertical-alignment: center; }
                         Rectangle { horizontal-stretch: 1; }
                         SearchableCombo {
                             width: 240px;
@@ -234,12 +234,12 @@ export component QuotationScreen inherits VerticalLayout {
                     spacing: 8px;
                     HorizontalLayout {
                         spacing: 8px;
-                        Text { text: "NGƯỜI NHẬN & THỜI HẠN"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; vertical-alignment: center; }
+                        Text { text: "NGƯỜI NHẬN & THỜI HẠN"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; vertical-alignment: center; }
                         Rectangle { horizontal-stretch: 1; }
                         Text { text: "Điền nhanh từ KH:"; font-size: Theme.font-xs; color: Theme.text-muted; vertical-alignment: center; }
                         SearchableCombo {
                             width: 240px;
-                            height: 30px;
+                            height: Theme.control-height;
                             model: QuotationHub.customer-names;
                             selected(v) => { QuotationHub.manual-fill-customer(self.current-index); }
                         }
@@ -276,12 +276,12 @@ export component QuotationScreen inherits VerticalLayout {
                     spacing: 8px;
                     HorizontalLayout {
                         spacing: 8px;
-                        Text { text: "HẠNG MỤC BÁO GIÁ"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; vertical-alignment: center; }
+                        Text { text: "HẠNG MỤC BÁO GIÁ"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; vertical-alignment: center; }
                         Rectangle { horizontal-stretch: 1; }
                         Text { text: "Thêm nhanh từ SP:"; font-size: Theme.font-xs; color: Theme.text-muted; vertical-alignment: center; }
                         SearchableCombo {
                             width: 220px;
-                            height: 30px;
+                            height: Theme.control-height;
                             model: QuotationHub.product-names;
                             selected(v) => { QuotationHub.manual-add-from-product(self.current-index); }
                         }
@@ -330,7 +330,7 @@ export component QuotationScreen inherits VerticalLayout {
                     padding: Theme.pad;
                     spacing: 10px;
                     HorizontalLayout {
-                        Text { text: "YÊU CẦU BÁO GIÁ (KHÔNG LỘ THÔNG TIN GIÁ)"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; vertical-alignment: center; }
+                        Text { text: "YÊU CẦU BÁO GIÁ (KHÔNG LỘ THÔNG TIN GIÁ)"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; vertical-alignment: center; }
                         Rectangle { horizontal-stretch: 1; }
                         CfButton { text: "Cài mẫu yêu cầu có sẵn"; variant: "outline-primary"; clicked => { QuotationHub.request-install-samples(); } }
                     }

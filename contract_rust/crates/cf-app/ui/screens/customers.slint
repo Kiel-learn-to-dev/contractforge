@@ -64,14 +64,14 @@ export component CustomersScreen inherits VerticalLayout {
         }
         SearchableCombo {
             width: 190px;
-            height: 32px;
+            height: Theme.control-height;
             model: root.ward-options;
             current-index: root.ward-index;
             selected(value) => { root.filter-changed(self.current-index, root.type-index, root.active-only); }
         }
         SearchableCombo {
             width: 170px;
-            height: 32px;
+            height: Theme.control-height;
             model: root.type-options;
             current-index: root.type-index;
             selected(value) => { root.filter-changed(root.ward-index, self.current-index, root.active-only); }
@@ -159,7 +159,7 @@ export component CustomersScreen inherits VerticalLayout {
                             }
                         }
                         CfButton {
-                            height: 32px;
+                            height: Theme.control-height;
                             width: 64px;
                             y: (parent.height - self.height) / 2;
                             text: "Sửa";

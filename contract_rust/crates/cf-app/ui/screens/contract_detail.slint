@@ -83,7 +83,7 @@ export component ContractDetailScreen inherits ScrollView {
                     VerticalLayout {
                         padding: Theme.pad;
                         spacing: 10px;
-                        Text { text: "THÔNG TIN CƠ BẢN"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+                        Text { text: "THÔNG TIN CƠ BẢN"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                         Rectangle { height: 1px; background: Theme.border; }
                         HorizontalLayout {
                             spacing: 16px;
@@ -116,7 +116,7 @@ export component ContractDetailScreen inherits ScrollView {
                     VerticalLayout {
                         padding: Theme.pad;
                         spacing: 8px;
-                        Text { text: "GIÁ TRỊ HỢP ĐỒNG"; font-size: Theme.font-small; font-weight: 700; color: Theme.success-fg; }
+                        Text { text: "GIÁ TRỊ HỢP ĐỒNG"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                         Rectangle { height: 1px; background: Theme.border; }
                         HorizontalLayout {
                             spacing: 12px;
@@ -181,7 +181,9 @@ export component ContractDetailScreen inherits ScrollView {
                         }
 
                         Rectangle {
-                            background: Theme.success-bg;
+                            background: Theme.surface-2;
+                            border-color: Theme.border;
+                            border-width: 1px;
                             border-radius: Theme.radius-sm;
                             VerticalLayout {
                                 padding: 10px;
@@ -189,7 +191,7 @@ export component ContractDetailScreen inherits ScrollView {
                                 HorizontalLayout {
                                     Text { text: "Tổng giá trị"; font-weight: 700; color: Theme.text; vertical-alignment: center; }
                                     Rectangle { horizontal-stretch: 1; }
-                                    Text { text: ContractHub.detail-total; font-size: Theme.font-title; font-weight: 700; color: Theme.success-fg; }
+                                    Text { text: ContractHub.detail-total; font-size: Theme.font-title; font-weight: 700; color: Theme.text; }
                                 }
                                 if ContractHub.detail-amount-words != "" : Text { text: ContractHub.detail-amount-words; font-size: Theme.font-small; color: Theme.text-muted; wrap: word-wrap; }
                             }
@@ -202,7 +204,7 @@ export component ContractDetailScreen inherits ScrollView {
                     VerticalLayout {
                         padding: Theme.pad;
                         spacing: Theme.gap;
-                        Text { text: "CHUYỂN TRẠNG THÁI"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+                        Text { text: "CHUYỂN TRẠNG THÁI"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                         Rectangle { height: 1px; background: Theme.border; }
                         if root.target-names.length == 0 : Text { text: "Không còn bước chuyển trạng thái nào."; color: Theme.text-muted; }
                         if root.target-names.length > 0 : HorizontalLayout {
@@ -224,7 +226,7 @@ export component ContractDetailScreen inherits ScrollView {
                         spacing: 8px;
                         HorizontalLayout {
                             spacing: Theme.gap;
-                            Text { text: "PHỤ LỤC & LIÊN KẾT"; font-size: Theme.font-small; font-weight: 700; color: Theme.info-fg; vertical-alignment: center; }
+                            Text { text: "PHỤ LỤC & LIÊN KẾT"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; vertical-alignment: center; }
                             Rectangle { horizontal-stretch: 1; }
                             if ContractHub.can-add-addendum : CfButton { text: "+ Phụ lục bổ sung"; variant: "outline-primary"; clicked => { ContractHub.open-addendum(); } }
                             if ContractHub.can-renew : CfButton { text: "Gia hạn"; variant: "outline-primary"; clicked => { ContractHub.open-renewal(); } }
@@ -343,7 +345,7 @@ export component ContractDetailScreen inherits ScrollView {
                             if ContractHub.detail-invoice.uploaded-at != "" : Text { text: "Upload: " + ContractHub.detail-invoice.uploaded-at; font-size: Theme.font-xs; color: Theme.text-muted; }
                         }
                         if !ContractHub.detail-invoice.has-file : Text { text: "Chưa có hóa đơn (chỉ PDF, tối đa 5 MB)"; font-size: Theme.font-small; color: Theme.text-muted; }
-                        DateInput { height: 30px; placeholder-text: "Ngày xuất HĐ (dd/mm/yyyy)"; text <=> ContractHub.detail-invoice-date-input; }
+                        DateInput { height: Theme.control-height; placeholder-text: "Ngày xuất HĐ (dd/mm/yyyy)"; text <=> ContractHub.detail-invoice-date-input; }
                         HorizontalLayout {
                             spacing: 6px;
                             if ContractHub.detail-invoice.has-file : CfButton { text: "Xem PDF"; variant: "outline-primary"; clicked => { ContractHub.view-evidence(1); } }
@@ -366,7 +368,7 @@ export component ContractDetailScreen inherits ScrollView {
                             if ContractHub.detail-payment-slip.uploaded-at != "" : Text { text: "Upload: " + ContractHub.detail-payment-slip.uploaded-at; font-size: Theme.font-xs; color: Theme.text-muted; }
                         }
                         if !ContractHub.detail-payment-slip.has-file : Text { text: "Chưa có ủy nhiệm chi (.pdf, .jpg, .png)"; font-size: Theme.font-small; color: Theme.text-muted; }
-                        DateInput { height: 30px; placeholder-text: "Ngày thanh toán (dd/mm/yyyy)"; text <=> ContractHub.detail-payment-date-input; }
+                        DateInput { height: Theme.control-height; placeholder-text: "Ngày thanh toán (dd/mm/yyyy)"; text <=> ContractHub.detail-payment-date-input; }
                         HorizontalLayout {
                             spacing: 6px;
                             if ContractHub.detail-payment-slip.has-file : CfButton { text: "Xem file"; variant: "outline-primary"; clicked => { ContractHub.view-evidence(2); } }

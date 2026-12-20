@@ -46,7 +46,7 @@ export component AddendumFormScreen inherits ScrollView {
             VerticalLayout {
                 padding: Theme.pad;
                 spacing: 6px;
-                Text { text: "HỢP ĐỒNG GỐC"; font-size: Theme.font-small; font-weight: 700; color: Theme.info-fg; }
+                Text { text: "HỢP ĐỒNG GỐC"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                 Rectangle { height: 1px; background: Theme.border; }
                 Text { text: "Số hợp đồng: " + root.parent-title; font-weight: 700; color: Theme.text; }
                 if ContractHub.addon-parent-customer != "" : Text { text: "Khách hàng: " + ContractHub.addon-parent-customer; color: Theme.text-2; }
@@ -59,7 +59,7 @@ export component AddendumFormScreen inherits ScrollView {
             VerticalLayout {
                 padding: Theme.pad;
                 spacing: Theme.gap;
-                Text { text: "THỜI HẠN PHỤ LỤC"; font-size: Theme.font-small; font-weight: 700; color: Theme.primary; }
+                Text { text: "THỜI HẠN PHỤ LỤC"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                 Rectangle { height: 1px; background: Theme.border; }
                 HorizontalLayout {
                     spacing: Theme.gap;
@@ -102,7 +102,7 @@ export component AddendumFormScreen inherits ScrollView {
             VerticalLayout {
                 padding: Theme.pad;
                 spacing: 6px;
-                Text { text: "CHỌN GÓI BỔ SUNG CÙNG NHÓM"; font-size: Theme.font-small; font-weight: 700; color: Theme.success-fg; }
+                Text { text: "CHỌN GÓI BỔ SUNG CÙNG NHÓM"; font-size: Theme.font-small; font-weight: 700; color: Theme.text; }
                 Rectangle { height: 1px; background: Theme.border; }
                 if root.products.length == 0 : Text { text: "Không có gói bổ sung nào đang bán cùng nhóm với gói chính của hợp đồng gốc."; color: Theme.text-muted; }
                 for item[idx] in root.products : CheckBox {
