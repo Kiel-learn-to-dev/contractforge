@@ -714,7 +714,6 @@ fn wire_navigation(ui: &MainWindow, nav: &Rc<RefCell<Nav>>, worker: &Worker<Ctx>
         nav.navigate(screen);
         sync_screen(&ui, &nav);
     });
-
 }
 
 /// Đưa một mục của thanh bên về màn gốc (danh sách / tổng quan).

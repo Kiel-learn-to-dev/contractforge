@@ -3,13 +3,13 @@
 
 use std::collections::BTreeMap;
 
-use chrono::NaiveDate;
 use cf_db::{
     change::{Change, ChangeValue},
     codec,
     model::QuotationRecord,
     store::Store,
 };
+use chrono::NaiveDate;
 use rusqlite::types::Value;
 use rust_decimal::Decimal;
 

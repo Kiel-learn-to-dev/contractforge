@@ -20,8 +20,14 @@ fn context(root: &std::path::Path) -> Ctx {
 
 #[test]
 fn parse_vnd_reads_grouped_amounts() {
-    assert_eq!(history::parse_vnd("1.234.000"), Some(Decimal::from(1_234_000)));
-    assert_eq!(history::parse_vnd("1.234.000,50"), Some(Decimal::from(1_234_000)));
+    assert_eq!(
+        history::parse_vnd("1.234.000"),
+        Some(Decimal::from(1_234_000))
+    );
+    assert_eq!(
+        history::parse_vnd("1.234.000,50"),
+        Some(Decimal::from(1_234_000))
+    );
     assert_eq!(history::parse_vnd(""), None);
 }
 

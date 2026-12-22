@@ -208,7 +208,11 @@ fn product_breakdown_merges_replaced_products_into_one_family_slice() {
         contract.product_id = Some(old_inactive.id);
     }
     let first = *store.contracts.keys().next().expect("contract");
-    store.contracts.get_mut(&first).expect("contract").product_id = Some(new.id);
+    store
+        .contracts
+        .get_mut(&first)
+        .expect("contract")
+        .product_id = Some(new.id);
 
     let breakdown = cf_services::dashboard::breakdown::contracts_by_product(&store);
     assert_eq!(breakdown.len(), 1, "{breakdown:?}");

@@ -8,7 +8,11 @@ use cf_services::quotations::history;
 use crate::{QuotationRowData, view};
 
 /// `here` là hợp đồng đang xem (chi tiết HĐ); None khi xem từ khách hàng.
-pub fn rows(store: &Store, records: Vec<QuotationRecord>, here: Option<i64>) -> Vec<QuotationRowData> {
+pub fn rows(
+    store: &Store,
+    records: Vec<QuotationRecord>,
+    here: Option<i64>,
+) -> Vec<QuotationRowData> {
     records
         .into_iter()
         .map(|q| {
@@ -22,9 +26,10 @@ pub fn rows(store: &Store, records: Vec<QuotationRecord>, here: Option<i64>) -> 
                 None => "Chưa gán hợp đồng".to_owned(),
             };
             let path = q.file_path.clone().unwrap_or_default();
-            let date = q
-                .quotation_date
-                .map_or_else(|| q.created_at.format("%d/%m/%Y").to_string(), |d| d.format("%d/%m/%Y").to_string());
+            let date = q.quotation_date.map_or_else(
+                || q.created_at.format("%d/%m/%Y").to_string(),
+                |d| d.format("%d/%m/%Y").to_string(),
+            );
             QuotationRowData {
                 id: i32::try_from(q.id).unwrap_or_default(),
                 date: date.into(),

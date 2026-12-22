@@ -52,7 +52,11 @@ fn family_label<'a>(store: &'a Store, key: &str, members: &[&'a Product]) -> &'a
         .map(|product| chain_head(store, product))
         .filter(|head| family_key(store, head) == key)
         .collect::<Vec<_>>();
-    let pool = if heads.is_empty() { members.to_vec() } else { heads };
+    let pool = if heads.is_empty() {
+        members.to_vec()
+    } else {
+        heads
+    };
     pool.iter()
         .copied()
         .max_by_key(|product| (product.is_active, product.id))

@@ -264,8 +264,12 @@ fn link_quotation(quotation_id: i32, link: bool) {
                 crate::screens::customer_detail::reload();
                 toast_from_worker(
                     ToastKind::Success,
-                    if link { "Đã gán báo giá vào hợp đồng" } else { "Đã bỏ gán báo giá" }
-                        .to_owned(),
+                    if link {
+                        "Đã gán báo giá vào hợp đồng"
+                    } else {
+                        "Đã bỏ gán báo giá"
+                    }
+                    .to_owned(),
                 );
             }),
             Err(message) => toast_from_worker(ToastKind::Danger, message),
@@ -470,14 +474,12 @@ fn load(ctx: &mut Ctx, id: i64) -> Result<Detail, String> {
     let legacy_main = contract
         .template_id
         .and_then(|tid| store.templates.get(&tid))
-        .is_some_and(|t| {
-            cf_services::contracts::render::requires_exact_template_layout(&t.code)
-        });
+        .is_some_and(|t| cf_services::contracts::render::requires_exact_template_layout(&t.code));
     let attachments = templates_for(store, group, Role::Attachment, true)
         .into_iter()
         .map(|t| {
-            let preselect = !legacy_main
-                && cf_core::template_rules::preselected_attachment(&t.to_info());
+            let preselect =
+                !legacy_main && cf_core::template_rules::preselected_attachment(&t.to_info());
             (t.id, format!("{} ({})", t.name, t.contract_type), preselect)
         })
         .collect();

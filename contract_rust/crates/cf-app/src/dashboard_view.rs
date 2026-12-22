@@ -146,7 +146,11 @@ pub fn load(ctx: &Ctx) -> DashboardView {
             "Sắp hết hạn (30 ngày)",
             summary.expiring_soon.to_string(),
             contracts,
-            if summary.expiring_soon > 0 { WARNING } else { INK },
+            if summary.expiring_soon > 0 {
+                WARNING
+            } else {
+                INK
+            },
         ),
         metric(
             "Đã hết hạn",
