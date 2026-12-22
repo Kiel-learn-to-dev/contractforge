@@ -165,10 +165,12 @@ pub fn generate_docx_with(
         .render(&render_data)
         .map_err(|error| ServiceError::Invalid(format!("Lỗi khi render .docx: {error}")))?;
     let exact_layout = super::render::requires_exact_template_layout(&template.code);
-    // Mẫu cũ đã gồm biên bản bàn giao/nghiệm thu và thanh lý; bản tách riêng của nhóm sản phẩm
-    // sinh kèm sẽ trùng nội dung nên bỏ, chỉ giữ văn bản dùng chung hoặc loại "Khác".
+    // Mẫu gộp (mẫu cũ hoặc mẫu mới có tiêu đề BIÊN BẢN trong thân) đã gồm biên bản bàn
+    // giao/nghiệm thu và thanh lý; bản tách riêng của nhóm sản phẩm sinh kèm sẽ trùng nội
+    // dung nên bỏ, chỉ giữ văn bản dùng chung hoặc loại "Khác".
+    let embeds_minutes = exact_layout || compiled.contains_minutes();
     let before = attachment_templates.len();
-    if exact_layout {
+    if embeds_minutes {
         attachment_templates
             .retain(|item| !template_rules::preselected_attachment(&item.to_info()));
     }

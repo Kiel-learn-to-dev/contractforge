@@ -159,6 +159,26 @@ impl Template {
     pub fn source_package(&self) -> &Package {
         &self.package
     }
+
+    /// Thân văn bản có tiêu đề biên bản riêng (đoạn viết hoa bắt đầu bằng "BIÊN BẢN"),
+    /// tức mẫu hợp đồng đã gộp sẵn biên bản bàn giao, nghiệm thu hoặc thanh lý.
+    /// Câu nhắc tới biên bản trong điều khoản viết thường nên không bị tính.
+    pub fn contains_minutes(&self) -> bool {
+        self.package
+            .entries()
+            .iter()
+            .position(|name| name == "word/document.xml")
+            .and_then(|index| self.parts.get(&index))
+            .is_some_and(|document| {
+                collect_paragraph_nodes(document)
+                    .into_iter()
+                    .any(|paragraph| {
+                        let (joined, _) = crate::para::joined_text(paragraph);
+                        let text = joined.trim();
+                        text.starts_with("BIÊN BẢN") && text == text.to_uppercase()
+                    })
+            })
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

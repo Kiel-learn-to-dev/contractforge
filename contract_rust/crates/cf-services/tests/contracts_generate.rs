@@ -156,7 +156,10 @@ fn exact_layout_legacy_templates_keep_prelaid_party_a_rows_skip_duplicate_minute
             .expect("persist legacy template");
         store
             .conn
-            .execute("UPDATE contract_templates SET contract_type = 'Khác' WHERE id = 2", [])
+            .execute(
+                "UPDATE contract_templates SET contract_type = 'Khác' WHERE id = 2",
+                [],
+            )
             .expect("persist attachment type");
         store.reload().expect("reload");
         let result = generate_docx_with(&mut ctx, 1, &[2], AttachmentOutput::Merged)
@@ -175,6 +178,50 @@ fn exact_layout_legacy_templates_keep_prelaid_party_a_rows_skip_duplicate_minute
         );
         assert_eq!(generated_document.matches("<w:sectPr").count(), 1, "{code}");
     }
+}
+
+#[test]
+fn merged_contract_template_with_minutes_headings_skips_preselected_group_minutes() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let mut ctx = context(dir.path());
+    let body = [
+        "HỢP ĐỒNG",
+        "Số: {{CONTRACT_NUMBER}}",
+        "- Biên bản nghiệm thu Dịch vụ và đưa vào sử dụng;",
+        "BIÊN BẢN",
+        "BÀN GIAO VÀ NGHIỆM THU",
+        "BIÊN BẢN",
+        "THANH LÝ HỢP ĐỒNG CUNG CẤP DỊCH VỤ",
+    ]
+    .iter()
+    .map(|text| format!("<w:p><w:r><w:t xml:space=\"preserve\">{text}</w:t></w:r></w:p>"))
+    .collect::<String>();
+    let template_path = dir.path().join("merged_contract.docx");
+    std::fs::write(&template_path, cf_testkit::make_docx(&body)).expect("write template");
+    let store = ctx.store_mut();
+    store
+        .conn
+        .execute(
+            "UPDATE contract_templates SET code = 'TPL-MERGED', file_path = ?1 WHERE id = 1",
+            rusqlite::params![template_path.to_string_lossy()],
+        )
+        .expect("persist merged template");
+    store.reload().expect("reload");
+
+    // Template 2 là biên bản "Nghiệm thu" của nhóm G1, mặc định được tick: trùng với
+    // phần biên bản có sẵn trong mẫu gộp nên phải bỏ.
+    let result = generate_docx_with(&mut ctx, 1, &[2], AttachmentOutput::Merged)
+        .expect("generate merged contract");
+    assert_eq!(result.attachments_count, 0);
+    assert_eq!(result.skipped_attachments, 1);
+    assert!(result.bundle_path.is_none());
+    let document = document_xml(&std::fs::read(&result.file_path).expect("read output"));
+    assert_eq!(
+        document.matches("<w:sectPr").count(),
+        0,
+        "không ghép thêm văn bản"
+    );
+    assert!(document.contains("01/G1/2026"));
 }
 
 fn document_xml(bytes: &[u8]) -> String {
